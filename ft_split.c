@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/02/03 16:28:35 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/04/19 13:31:44 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/04/21 13:04:37 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,7 +37,7 @@ static char	**ft_free(char **ft_split_res, int count)
 	return (NULL);
 }
 
-int ft_tz(char c)
+int ft_delemeter(char c)
 {
 	if (c == ' ' || c == '<' || c == '>' || c == '|')
 		return (0);
@@ -50,7 +50,7 @@ static size_t	ft_strlenword(char *s)
 
 	len = 0;
 	i = 0;
-	while (s[i] && ft_tz(s[i]))
+	while (s[i] && ft_delemeter(s[i]))
 	{
 		len++; 
 		i++;
@@ -68,7 +68,7 @@ static int	count_word(char const *str)
 	k = 0;
 	while (str[i])
 	{
-		if (!ft_tz(str[i]))
+		if (!ft_delemeter(str[i]))
 		{
 			j++;
 			k = 0;
@@ -83,7 +83,7 @@ static int	count_word(char const *str)
 	return (j);
 }
 
-static char	*ft_strndup(char const *str, size_t len)
+char	*ft_strndup(char const *str, size_t len)
 {
 	size_t	i;
 	char	*p;
@@ -116,34 +116,21 @@ char	**ft_split(char const *s)
 	index = 0;
 	while (s[i])
 	{
-		if (s[i] && !ft_tz(s[i]))
+		if (s[i] && !ft_delemeter(s[i]))
 		{
-			p[index] = ft_strndup(&s[i], 2);
-			printf("P[index] :%s\n", p[index]);
+			p[index] = ft_strndup(&s[i], 1);
+			index++;
 			i++;
 		}
-		if (!s[i])
-			break ;
-		p[index] = ft_strndup(&s[i], ft_strlenword((char *)&s[i]));
-		if (!p[index])
-			return (ft_free(p, index));
-		i += ft_strlenword((char *)&s[i]);
-		index++;
+		else
+		{
+			p[index] = ft_strndup(&s[i], ft_strlenword((char *)&s[i]));
+			if (!p[index])
+				return (ft_free(p, index));
+			i += ft_strlenword((char *)&s[i]);
+			index++;
+		}
 	}
 	p[index] = NULL;
 	return (p);
-}
-int main ()
-{
-	int i = 0;
-	char n[] = "zakaria < the > best | ";
-	printf("str[i] :%zu\n", ft_strlenword(n));
-	char **s = ft_split(n);
-	while (s[i])
-	{
-		printf("str[i] :%s\n", s[i]);
-		i++;
-		/* code */
-	}
-	
 }

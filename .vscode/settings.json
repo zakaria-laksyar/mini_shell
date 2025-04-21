@@ -1,7 +1,8 @@
 {
-	"files.associations": {
-		"type_traits": "c",
-		"mini_shell.h": "c",
-		"unistd.h": "c"
-	}
+    "files.associations": {
+        "mini_shell.h": "c",
+        "stdio.h": "c",
+        "readline.h": "c",
+        "stdlib.h": "c"
+    }
 }

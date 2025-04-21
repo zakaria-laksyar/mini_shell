@@ -1,44 +1,10 @@
-# NAME = mini_shell
-
-# SRCS = main.c ft_split.c
-
-# OBJS = $(SRCS:.c=.o)
-
-# CC = cc
-# FLAGS = -Wall -Wextra -Werror 
-
-
-# all : $(NAME)
-
-# $(NAME) : $(OBJS)
-# 	$(CC) $(FLAGS) -o $(NAME) $(OBJS) -lreadline
-
-# %.o: %.c mini_shell.h
-# 	$(CC) $(FLAGS) -c $< -o $@
-
-# make : make -C libft
-
-# clean :
-# 	rm -rf $(OBJS)
-
-# fclean : clean
-# 	rm -rf $(NAME)
-
-# re : fclean all 
-
-# git : git add .
-# 	  git commit -m "mini_shell"
-# 	  git push
-
-
-
 NAME = mini_shell
 
-SRCS = main.c ft_split.c
+SRCS = main.c ft_split.c list.c ft_strdup.c
 OBJS = $(SRCS:.c=.o)
 
 CC = cc
-FLAGS = -Wall -Wextra -Werror
+FLAGS = -Wall -Wextra -Werror -fsanitize=address -g
 
 LIBFT_DIR = libft
 LIBFT = $(LIBFT_DIR)/libft.a
