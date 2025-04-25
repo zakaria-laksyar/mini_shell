@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/21 09:02:08 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/04/21 18:10:38 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/04/23 18:28:49 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,6 +21,35 @@ static t_token	*ft_lstlast(t_token *lst)
 		lst = lst->next;
 	}
 	return (lst);
+}
+
+void	ft_lstdelone(t_token *lst, void (*del)(void*))
+{
+	if (!lst || !del)
+		return ;
+	else
+	{
+		del(lst->value);
+		del((void *)lst->type);
+		free (lst);
+	}
+}
+
+void	ft_lstclear(t_token **lst, void (*del)(void*))
+{
+	t_token	*next_node;
+	t_token	*curent_node;
+
+	if (!lst || !*lst || !del)
+		return ;
+	curent_node = *lst;
+	while (curent_node)
+	{
+		next_node = curent_node->next;
+		ft_lstdelone(curent_node, del);
+		curent_node = next_node;
+	}
+	*lst = NULL;
 }
 
 t_token *ft_lstnew(char *value, t_type type)
