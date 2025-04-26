@@ -6,13 +6,13 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/21 09:02:08 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/04/23 18:28:49 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/04/26 10:46:55 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "mini_shell.h"
 
-static t_token	*ft_lstlast(t_token *lst)
+t_token	*ft_lstlast(t_token *lst)
 {
 	if (!lst)
 		return (NULL);
@@ -21,35 +21,6 @@ static t_token	*ft_lstlast(t_token *lst)
 		lst = lst->next;
 	}
 	return (lst);
-}
-
-void	ft_lstdelone(t_token *lst, void (*del)(void*))
-{
-	if (!lst || !del)
-		return ;
-	else
-	{
-		del(lst->value);
-		del((void *)lst->type);
-		free (lst);
-	}
-}
-
-void	ft_lstclear(t_token **lst, void (*del)(void*))
-{
-	t_token	*next_node;
-	t_token	*curent_node;
-
-	if (!lst || !*lst || !del)
-		return ;
-	curent_node = *lst;
-	while (curent_node)
-	{
-		next_node = curent_node->next;
-		ft_lstdelone(curent_node, del);
-		curent_node = next_node;
-	}
-	*lst = NULL;
 }
 
 t_token *ft_lstnew(char *value, t_type type)
@@ -62,6 +33,7 @@ t_token *ft_lstnew(char *value, t_type type)
     data->type = type;
     data->value = ft_strdup(value);
 	data-> next = NULL;
+	data-> prev = NULL;
 	return (data);
 }
 
@@ -75,5 +47,8 @@ void	ft_lstadd_back(t_token **lst, t_token *new)
 	if (!temp)
 		*lst = new;
 	else
+	{	
 		temp->next = new;
+		new->prev = temp;
+	}
 }

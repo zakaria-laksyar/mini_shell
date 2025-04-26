@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/08 14:41:54 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/04/25 14:38:40 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/04/26 16:37:24 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,8 +27,8 @@ typedef enum e_type
 	WHITESPACE,
 	IN_S_QOUTE,
 	IN_D_QOUTE,
-	R_OUT,
-	R_IN,
+	R_OUT, //  >
+	R_IN, //   <
 	EXPAND, 
 	APPEND,
 	HERDOK
@@ -38,9 +38,31 @@ typedef struct s_token
 {
 	t_type type;
 	char *value;
-	struct s_token *next;    
+	struct s_token *next;  
+	struct s_token *prev;  
 } t_token;
 
+typedef struct s_shell
+{
+	int		exit_status;
+	t_cmd	*cmd;
+	t_env	*env;
+}	t_shell;
+
+typedef struct s_env
+{
+	char	*key;
+	char	*value;
+	t_env	*next;
+}	t_env;
+
+typedef struct s_cmd
+{
+	char	**cmd;
+	int		infile;
+	int		outfile;
+	t_cmd	*next;
+}	t_cmd;
 
 // typedef struct s_shell
 // {
@@ -54,8 +76,10 @@ typedef struct s_token
 // char	**ft_split(char const *s);
 char	*ft_strdup(const char *s1);
 int		ft_strcmp(char *s1, char *s2);
-void	ft_lstclear(t_token **lst, void (*del)(void*));
 t_token	*ft_lstnew(char *value, t_type t_type);
+int		ft_strlen(const char *str);
 void	ft_lstadd_back(t_token **lst, t_token *new);
 char	*ft_strndup(char const *str, size_t len);
+t_token	*ft_lstlast(t_token *lst);
+
 #endif

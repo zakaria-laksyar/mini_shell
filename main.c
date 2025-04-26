@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/08 14:49:50 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/04/25 20:20:25 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/04/26 14:58:46 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,37 +15,39 @@
 int check_syntax(t_token *data)
 {
 	int k = 0;
-	while (data && data->next)
+	while (data)
 	{
-		if (data->type == PIPE && data->next->type == PIPE)
+		if (data->next && data->type == PIPE && data->next->type == PIPE)
 			k++;
-		if (data->type == HERDOK && data->next->type == R_IN)
+		if (data->type == PIPE && (!data->next || !data->prev))
 			k++;
-		if (data->type == APPEND && data->next->type == R_OUT)
+		if (data->next && data->type == HERDOK && data->next->type == R_IN)
 			k++;
-		if (data->type == HERDOK && data->next->type == PIPE)
+		if (data->next && data->type == APPEND && data->next->type == R_OUT)
 			k++;
-		if (data->type == R_IN && data->next->type == PIPE)
+		if (data->next && data->type == HERDOK && data->next->type == PIPE)
 			k++;
-		if (data->type == R_OUT && data->next->type == PIPE)
+		if (data->next && data->type == R_IN && data->next->type == PIPE)
 			k++;
-		if (data->type == APPEND && data->next->type == PIPE)
+		if (data->next && data->type == R_OUT && data->next->type == PIPE)
 			k++;
-		if (data->type == APPEND && data->next->type == APPEND)
+		if (data->next && data->type == APPEND && data->next->type == PIPE)
 			k++;
-		if (data->type == HERDOK && data->next->type == HERDOK)
+		if (data->next && data->type == APPEND && data->next->type == APPEND)
 			k++;
-		if (data->type == R_IN && data->next->type == R_IN)
+		if (data->next && data->type == HERDOK && data->next->type == HERDOK)
 			k++;
-		if (data->type == R_OUT && data->next->type == R_OUT)
+		if (data->next && data->type == R_IN && data->next->type == R_IN)
 			k++;
-		if (data->type == R_IN && data->next->type == R_OUT)
+		if (data->next && data->type == R_OUT && data->next->type == R_OUT)
 			k++;
-		if (data->type == R_OUT && data->next->type == R_IN)
+		if (data->next && data->type == R_IN && data->next->type == R_OUT)
+			k++;
+		if (data->next && data->type == R_OUT && data->next->type == R_IN)
 			k++;
 		data = data->next;
 	}
-	if (k != 0)
+	if (k)
 		return(1);
 	return (0);
 }
@@ -109,12 +111,13 @@ void tokenazation(t_token **data, char *str)
 			break;
 		if (str[i] == '$')
 		{
+			flag = 0;
 			beging = i;
-			while(str[i] && str[i] == '$')
+			while(str[i] && !ft_is_whitespace(str[i]))
 				i++;
 			flag = 1;
 		}
-		if (flag)
+		if (flag && i != beging)
 		{
 			char *tz = ft_strndup(&str[beging], i - beging);
 			ft_lstadd_back(data, ft_lstnew(tz , EXPAND));
@@ -184,17 +187,41 @@ void tokenazation(t_token **data, char *str)
 		}
 	}
 }
-void ft_clear_node(t_token *data)
+// void ft_clear_node(t_token *data)
+// {
+// 	printf("data :%s\n", data->value);
+// }
+
+int ft_check(char *str)
 {
-	printf("data :%s\n", data->value);
+	printf("str :%s\n", str);
+	int i;
+	
+	i = 0;
+	while (str[i] && str[i] == '$')
+		i++;
+	if(ft_strlen(str) == i)
+		return (-1);
+	return (i);
+	
 }
+
 void expanding(t_token *data)
 {
-	puts("ay zki");
-	while (data && data->next)
+	while (data)
 	{
-		if (data->type == EXPAND && (data->next->type == IN_S_QOUTE || data->next->type == IN_D_QOUTE))
-			ft_clear_node(&(*data));
+		if (data->type == EXPAND)
+		{
+			if (ft_check(data->value))
+				data->value = ft_strdup(&data->value[ft_check(data->value)]);
+			else
+			{
+				data->prev->next = data->next;
+				data->next->prev = data->prev;
+				data->next = NULL;
+				data->prev = NULL;
+			}
+		}
 		data = data->next;
 		
 	}
@@ -210,11 +237,11 @@ int	parsing(char *line)
 	if (check_syntax(data))
 		return (1);
 	expanding(data);
-	// while(data)
-	// {
-	// 	printf("value :%s, type :%u\n", data->value, data->type);
-	// 	data = data->next;
-	// }
+	while(data)
+	{
+		printf("value :%s, type :%u\n", data->value, data->type);
+		data = data->next;
+	}
 	return (0);	
 }
 
@@ -223,7 +250,7 @@ int main (void)
 	char *line = NULL;
 	while (1)
 	{
-		line = readline("shell> ");
+		line = readline("shell@1337:~ ");
 		if (!line)
 			break ;
 		add_history(line);

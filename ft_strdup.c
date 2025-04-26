@@ -6,13 +6,13 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/21 10:20:41 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/04/21 10:22:45 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/04/26 14:55:23 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "mini_shell.h"
 
-static int ft_strlen(const char *str)
+int ft_strlen(const char *str)
 {
     int i;
 
