@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/08 14:41:54 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/04/26 16:37:24 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/04/27 11:00:01 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,6 +36,7 @@ typedef enum e_type
 
 typedef struct s_token
 {
+	char **cmd;
 	t_type type;
 	char *value;
 	struct s_token *next;  
