@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/08 14:41:54 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/04/27 11:00:01 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/04/28 16:09:19 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,6 +36,7 @@ typedef enum e_type
 
 typedef struct s_token
 {
+	int index;
 	char **cmd;
 	t_type type;
 	char *value;
@@ -43,27 +44,21 @@ typedef struct s_token
 	struct s_token *prev;  
 } t_token;
 
-typedef struct s_shell
-{
-	int		exit_status;
-	t_cmd	*cmd;
-	t_env	*env;
-}	t_shell;
+// typedef struct s_shell
+// {
+// 	int		exit_status;
+// 	t_cmd	*cmd;
+// 	t_env	*env;
+// }	t_shell;
 
-typedef struct s_env
-{
-	char	*key;
-	char	*value;
-	t_env	*next;
-}	t_env;
 
-typedef struct s_cmd
-{
-	char	**cmd;
-	int		infile;
-	int		outfile;
-	t_cmd	*next;
-}	t_cmd;
+// typedef struct s_cmd
+// {
+// 	char	**cmd;
+// 	int		infile;
+// 	int		outfile;
+// 	t_cmd	*next;
+// }	t_cmd;
 
 // typedef struct s_shell
 // {
@@ -73,6 +68,13 @@ typedef struct s_cmd
 // 	t_shell	*next;
 // }	t_shell;
 
+typedef struct s_tree
+{
+	t_type			type;
+	char			*value;// "|" ls -l
+	struct s_tree	*left;
+	struct s_tree	*right;
+}	t_tree;
 
 // char	**ft_split(char const *s);
 char	*ft_strdup(const char *s1);
@@ -82,5 +84,6 @@ int		ft_strlen(const char *str);
 void	ft_lstadd_back(t_token **lst, t_token *new);
 char	*ft_strndup(char const *str, size_t len);
 t_token	*ft_lstlast(t_token *lst);
-
+t_token *ft_new(char **value);
+void	ft_add_back(t_token **lst, t_token *new);
 #endif
