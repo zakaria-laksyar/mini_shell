@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/08 14:49:50 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/04/28 16:15:27 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/04/29 16:57:45 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -190,53 +190,36 @@ void tokenazation(t_token **data, char *str)
 // 				data->value = ft_strdup(&data->value[ft_check(data->value)]);
 // 			else
 // 			{
-// 				data->prev->next = data->next;
-// 				data->next->prev = data->prev;
-// 				data->next = NULL;
-// 				data->prev = NULL;
-// 			}
-// 		}
-// 		data = data->next;
-		
-// 	}
-	
+// 				data->prev->next = data-s\n", data->value);
 // }
-// void	create_execute_struct(t_token **data, t_cmd **cmd)
-// {
-// 	int  i;
+// }
+void	create_execute_struct(t_token **data, t_cmd **cmd)
+{
+	int  i;
 
-// 	i = 0;
-// 	while (*data)
-// 	{
-// 		if ((*data)->type != PIPE)
-// 		{
-// 			char **line = ft_strndup((*data)->value, ft_strlen((*data)->value));
-// 			i++;
-// 		}
-// 		if ((*data)->type == PIPE)
-// 		{
-// 			ft_lstadd_back(cmd, ft_lstnew(line))
-// 		}
-// 			break ;
-// 	}
+	i = 0;
+	while (*data)
+	{
+		char 
+	}
 		
-// }
+}
 	
 
 
 int	parsing(char *line)
 {
 	t_token *data;
-	// t_cmd *cmd;
+	t_cmd *cmd;
 	
 	data = NULL;
-	// cmd = NULL;
+	cmd = NULL;
 	tokenazation(&data, line);
 	if (check_syntax(data))
 		return (1);
-	ft_indexig(data);
+	// ft_indexig(data);
 	// expanding(data);
-	// create_execute_struct(&data, &cmd);
+	create_execute_struct(&data, &cmd);
 	while(data)
 	{
 		printf("value :%s, type :%u\n", data->value, data->type);
