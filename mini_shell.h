@@ -21,6 +21,15 @@
 #include "readline/readline.h"
 #include "readline/history.h"
 
+
+typedef struct s_env
+{
+	char *key;
+	char  *value;
+	struct s_env *next;
+} t_env;
+
+
 typedef enum e_type
 {
 	PIPE,
@@ -54,6 +63,7 @@ typedef struct s_cmd
 	char	**cmd;
 	int		infile;
 	int		outfile;
+	t_env	env;
 	struct s_cmd	*next;
 }	t_cmd;
 
@@ -82,6 +92,7 @@ void	ft_lstadd_back(t_token **lst, t_token *new);
 char	*ft_strndup(char const *str, size_t len);
 t_token	*ft_lstlast(t_token *lst);
 t_cmd *ft_new(char **value);
+char	**ft_split(char const *s, char c);
 int	ft_lstsize(t_token *lst);
 void	ft_add_back(t_cmd **lst, t_cmd *new);
 #endif

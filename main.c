@@ -21,11 +21,11 @@ int check_syntax(t_token *data)
 			k++;
 		if (data->type == PIPE && (!data->next || !data->prev))
 			k++;
-		if (data->next && data->type == HERDOK && data->next->type == R_IN)
+		if (data->next && data->type == HEREDOK && data->next->type == R_IN)
 			k++;
 		if (data->next && data->type == APPEND && data->next->type == R_OUT)
 			k++;
-		if (data->next && data->type == HERDOK && data->next->type == PIPE)
+		if (data->next && data->type == HEREDOK && data->next->type == PIPE)
 			k++;
 		if (data->next && data->type == R_IN && data->next->type == PIPE)
 			k++;
@@ -35,7 +35,7 @@ int check_syntax(t_token *data)
 			k++;
 		if (data->next && data->type == APPEND && data->next->type == APPEND)
 			k++;
-		if (data->next && data->type == HERDOK && data->next->type == HERDOK)
+		if (data->next && data->type == HEREDOK && data->next->type == HEREDOK)
 			k++;
 		if (data->next && data->type == R_IN && data->next->type == R_IN)
 			k++;
@@ -81,7 +81,7 @@ char *find_other_qoute(char *str, int *start, int *index, char c)
 		(*index)++;
 	if (str[*index] != c)
 	{
-		printf("syntax error: unclosed quote `%c'\n", c);
+		printf("syntax error: unclosed quoteminishell `%c'\n", c);
 		return (NULL);
 	}
 	char *line = extract_line(str, start, index);
@@ -130,7 +130,7 @@ void tokenazation(t_token **data, char *str)
 		}
 		else if (str[i] == '<' && str[i + 1] == '<')
 		{
-			ft_lstadd_back(data, ft_lstnew("<<", HERDOK));
+			ft_lstadd_back(data, ft_lstnew("<<", HEREDOK));
 			i += 2;
 			continue;
 		}
@@ -217,10 +217,11 @@ void open_files(t_cmd *cmd)
 		cmd = cmd->next;
 	}
 }
-int	parsing(char *line)
+int	parsing(char *line, char **env)
 {
 	t_token *data;
 	t_cmd *cmd;
+	int	i;
 	
 	data = NULL;
 	cmd = NULL;
@@ -231,28 +232,44 @@ int	parsing(char *line)
 	create_execute_struct(data, &cmd);
 	cmd->infile = -2;
 	cmd->outfile = -2;
-	open_files(cmd);
-	while(cmd)
+	// open_files(cmd);
+	// while(cmd)
+	// {
+	// 	printf("infile  : %d\n", cmd->infile);
+	// 	printf("outfile : %d\n", cmd->outfile);
+	// 	cmd = cmd->next;
+	// }
+
+	i = 0;
+
+	// char	*tmp = NULL;
+	// char	*tmp1 = NULL; 
+	while (env[i])
 	{
-		printf("infile  : %d\n", cmd->infile);
-		printf("outfile : %d\n", cmd->outfile);
-		cmd = cmd->next;
+		char **ar = ft_split(env[i], '=');
+		if (!ar)
+			return -1;
+		printf("%s\n", env[0]);
+		i++;
 	}
 	return (0);	
 }
 
-int main (void)
+int main (int ac, char **av, char **env)
 {
-	char *line = NULL;
+	(void) ac;
+	(void) av;
+ 	char *line = NULL;
 	while (1)
 	{
 		line = readline("shell@1337:~ ");
 		if (!line)
 			break ;
 		add_history(line);
-		if (parsing(line))
+		if (parsing(line, env))
 			perror("syntax error");
 		free(line);
 	}
 	return (0);
 }
+ 

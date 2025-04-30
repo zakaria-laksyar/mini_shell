@@ -100,3 +100,38 @@ void	ft_add_back(t_cmd **lst, t_cmd *new)
 	else
 		temp-> next = new;
 }
+t_env	*ft_las(t_env *lst)
+{
+	if (!lst)
+		return (NULL);
+	while (lst->next != NULL)
+	{
+		lst = lst->next;
+	}
+	return (lst);
+}
+t_env *ft_ne(char **value)
+{
+	t_env		*data;
+
+	data = malloc(sizeof(t_env));
+	if (!data)
+	    return (NULL);
+    data->key = ft_strdup(value[0]);
+    data->value = ft_strdup(value[1]);
+	data-> next = NULL;
+	return (data);
+}
+
+void	ft_back(t_env **lst, t_env *new)
+{
+	t_env	*temp;
+
+	if (!lst || !new)
+		return ;
+	temp = ft_las(*lst);
+	if (!temp)
+		*lst = new;
+	else
+		temp-> next = new;
+}
