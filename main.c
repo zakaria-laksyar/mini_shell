@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/08 14:49:50 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/04/29 16:57:45 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/04/30 09:37:16 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -193,18 +193,109 @@ void tokenazation(t_token **data, char *str)
 // 				data->prev->next = data-s\n", data->value);
 // }
 // }
-void	create_execute_struct(t_token **data, t_cmd **cmd)
-{
-	int  i;
 
-	i = 0;
-	while (*data)
-	{
-		char 
-	}
-		
+char **duplicate_2d_array(char **src)
+{
+    int     i;
+    char    **copy;
+
+    if (!src)
+        return NULL;
+
+    i = 0;
+    while (src[i])
+        i++;
+
+    copy = malloc(sizeof(char *) * (i + 1));
+    if (!copy)
+        return NULL;
+
+    i = 0;
+    while (src[i])
+    {
+        copy[i] = ft_strdup(src[i]);
+        i++;
+    }
+    copy[i] = NULL;
+    return copy;
 }
-	
+
+// void	create_execute_struct(t_token **data, t_cmd **cmd)
+// {
+// 	int  i;
+
+// 	i = 0;
+// 	char **line = malloc(sizeof(char *) * ft_lstsize(*data));
+// 	if (!line)
+// 		return ;
+// 	while(data)
+// 	{
+// 		if ( ((*data)->type != PIPE))
+// 		{
+// 			line[i] = ft_strdup((*data)->value);
+// 			i++;
+			
+// 		}
+// 		if ((*data)->type == PIPE)
+// 		{
+// 			line[i] = NULL;
+// 			ft_add_back(cmd, ft_new(line));
+// 		}
+// 		*data = (*data)->next;
+// 	}
+// 	// line[i] = NULL;
+// 	// exit(1);
+// 	// t_cmd *new_cmd = ft_new(line);  // assume ft_new duplicates or stores line
+// 	// 	ft_add_back(cmd, new_cmd);
+
+// 	// 	if (*data && (*data)->type == PIPE)
+// 	// 		*data = (*data)->next;
+		
+// }
+
+
+void create_execute_struct(t_token *data, t_cmd **cmd)
+{
+    t_token *current = data;
+    char **args = NULL;
+    int arg_count = 0;
+    int i;
+    while (current)
+    {
+        if (current->type == PIPE || !current->next)
+        {
+            args = malloc(sizeof(char *) * (arg_count + 1));
+            if (!args)
+                return;
+            current = data;
+            i = 0;
+            while (i < arg_count)
+            {
+                if (current->type != PIPE)
+                {
+                    args[i] = ft_strdup(current->value);
+                    i++;
+                }
+                current = current->next;
+            }
+            args[arg_count] = NULL;
+            
+            // Add to command list
+            ft_add_back(cmd, ft_new(args));
+            if (current && current->type == PIPE)
+            {
+                current = current->next;
+                data = current; 
+                arg_count = 0;
+                continue;
+            }
+            else
+                break;
+        }
+        arg_count++;
+        current = current->next;
+    }
+}
 
 
 int	parsing(char *line)
@@ -219,11 +310,19 @@ int	parsing(char *line)
 		return (1);
 	// ft_indexig(data);
 	// expanding(data);
-	create_execute_struct(&data, &cmd);
-	while(data)
+	create_execute_struct(data, &cmd);
+	while(cmd)
 	{
-		printf("value :%s, type :%u\n", data->value, data->type);
-		data = data->next;
+		// if(cmd)
+		// {
+		// 	int i = 0;
+		// 	while(cmd->cmd[i])
+		// 	{
+				printf("value :%s\n", cmd->cmd[0]);
+		// 		i++;
+		// 	}
+		// }
+		cmd = cmd->next;
 	}
 	return (0);	
 }

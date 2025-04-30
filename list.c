@@ -6,12 +6,24 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/21 09:02:08 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/04/28 15:22:21 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/04/29 21:51:23 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "mini_shell.h"
+int	ft_lstsize(t_token *lst)
+{
+	int	i;
 
+	i = 0;
+	while (lst)
+	{
+		if(lst->type == PIPE)
+			i++;
+		lst = lst->next;
+	}
+	return (i);
+}
 t_token	*ft_lstlast(t_token *lst)
 {
 	if (!lst)
@@ -53,3 +65,38 @@ void	ft_lstadd_back(t_token **lst, t_token *new)
 	}
 }
 
+
+t_cmd	*ft_last(t_cmd *lst)
+{
+	if (!lst)
+		return (NULL);
+	while (lst->next != NULL)
+	{
+		lst = lst->next;
+	}
+	return (lst);
+}
+t_cmd *ft_new(char **value)
+{
+	t_cmd		*data;
+
+	data = malloc(sizeof(t_cmd));
+	if (!data)
+	    return (NULL);
+    data->cmd = value;
+	data-> next = NULL;
+	return (data);
+}
+
+void	ft_add_back(t_cmd **lst, t_cmd *new)
+{
+	t_cmd	*temp;
+
+	if (!lst || !new)
+		return ;
+	temp = ft_last(*lst);
+	if (!temp)
+		*lst = new;
+	else
+		temp-> next = new;
+}

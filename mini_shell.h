@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/08 14:41:54 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/04/29 16:48:07 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/04/29 21:49:14 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -57,7 +57,7 @@ typedef struct s_cmd
 	char	**cmd;
 	int		infile;
 	int		outfile;
-	t_cmd	*next;
+	struct s_cmd	*next;
 }	t_cmd;
 
 // typedef struct s_shell
@@ -84,6 +84,7 @@ int		ft_strlen(const char *str);
 void	ft_lstadd_back(t_token **lst, t_token *new);
 char	*ft_strndup(char const *str, size_t len);
 t_token	*ft_lstlast(t_token *lst);
-t_token *ft_new(char **value);
-void	ft_add_back(t_token **lst, t_token *new);
+t_cmd *ft_new(char **value);
+int	ft_lstsize(t_token *lst);
+void	ft_add_back(t_cmd **lst, t_cmd *new);
 #endif
