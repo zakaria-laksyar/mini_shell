@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/08 14:41:54 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/04/29 21:49:14 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/04/30 12:22:24 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,7 @@
 
 
 #include "unistd.h"
+#include "fcntl.h"
 #include "string.h"
 #include "stdlib.h"
 #include "readline/readline.h"
@@ -24,14 +25,10 @@ typedef enum e_type
 {
 	PIPE,
 	WORD,
-	WHITESPACE,
-	IN_S_QOUTE,
-	IN_D_QOUTE,
 	R_OUT, //  >
 	R_IN, //   <
-	EXPAND, 
 	APPEND,
-	HERDOK
+	HEREDOK
 }	t_type;
 
 typedef struct s_token
