@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/21 09:02:08 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/04/29 21:51:23 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/01 14:11:29 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -84,6 +84,8 @@ t_cmd *ft_new(char **value)
 	if (!data)
 	    return (NULL);
     data->cmd = value;
+    data->infile = 0;
+    data->outfile = 1;
 	data-> next = NULL;
 	return (data);
 }
@@ -100,7 +102,7 @@ void	ft_add_back(t_cmd **lst, t_cmd *new)
 	else
 		temp-> next = new;
 }
-t_env	*ft_las(t_env *lst)
+t_env	*ft_env_las(t_env *lst)
 {
 	if (!lst)
 		return (NULL);
@@ -110,7 +112,7 @@ t_env	*ft_las(t_env *lst)
 	}
 	return (lst);
 }
-t_env *ft_ne(char **value)
+t_env *ft_env_new(char **value)
 {
 	t_env		*data;
 
@@ -123,13 +125,13 @@ t_env *ft_ne(char **value)
 	return (data);
 }
 
-void	ft_back(t_env **lst, t_env *new)
+void	ft_env_addback(t_env **lst, t_env *new)
 {
 	t_env	*temp;
 
 	if (!lst || !new)
 		return ;
-	temp = ft_las(*lst);
+	temp = ft_env_las(*lst);
 	if (!temp)
 		*lst = new;
 	else

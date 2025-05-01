@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/08 14:49:50 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/04/30 12:20:59 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/01 18:27:50 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,8 +27,8 @@ int check_syntax(t_token *data)
 			k++;
 		if (data->next && data->type == HEREDOK && data->next->type == PIPE)
 			k++;
-		if (data->next && data->type == R_IN && data->next->type == PIPE)
-			k++;
+		// if (data->next && data->type == R_IN && data->next->type == PIPE)
+		// 	k++;
 		if (data->next && data->type == R_OUT && data->next->type == PIPE)
 			k++;
 		if (data->next && data->type == APPEND && data->next->type == PIPE)
@@ -95,24 +95,36 @@ int space(char c)
 void tokenazation(t_token **data, char *str)
 {
 	int	i;
+	int	flag;
 	
 	i = 0;
+	flag = 0;
 	if (!str)
-		return ;
+	return ;
 	*data = NULL;
 	while (str[i])
 	{
 		while  (str[i] == 32 || (str[i] >= 9 && str[i] <= 13))
-			i++;
+		i++;
 		if (!str[i])
-			break;	
+		break;	
 		if (str[i] == '\'' || str[i] == '"')
 		{
+			if (str[i] == '"')
+				flag = 1;
 			int start = i;
 			char *line = find_other_qoute(str, &start, &i, str[i]);
 			if (!line)
 				exit(1);
-			ft_lstadd_back(data, ft_lstnew(line , WORD));
+			if(flag)
+			{
+				ft_lstadd_back(data, ft_lstnew(line , IN_D_QOUTE));
+				flag = 0;
+			}
+			else
+			{
+				ft_lstadd_back(data, ft_lstnew(line , IN_S_QOUTE));
+			}
 			free(line);
 			continue;
 		}
@@ -208,21 +220,37 @@ void open_files(t_cmd *cmd)
 		int i = 0;
 		while(cmd->cmd[i])
 		{
-			if (!ft_strcmp(cmd->cmd[i], "<"))
-				cmd->infile = open(cmd->cmd[i + 1], O_RDONLY);
-			if (!ft_strcmp(cmd->cmd[i], ">"))
-				cmd->outfile = open(cmd->cmd[i + 1], O_RDONLY);
+			if (!ft_strcmp(cmd->cmd[i], "<"))		
+				cmd->infile = open(cmd->cmd[i + 1], O_RDONLY, 0777);
+			else if (!ft_strcmp(cmd->cmd[i], ">>"))
+				cmd->outfile = open(cmd->cmd[i + 1], O_CREAT | O_WRONLY | O_APPEND, 0777);
+			else if (!ft_strcmp(cmd->cmd[i], ">"))
+				cmd->outfile = open(cmd->cmd[i + 1], O_CREAT | O_TRUNC | O_WRONLY, 0777);
+			if (cmd->infile == -1 || cmd->outfile == -1)
+				break;
 			i++;
 		}
 		cmd = cmd->next;
 	}
 }
+// void exanding(t_token *data)
+// {
+// 	while(data)
+// 	{
+// 		if(data->type == WORD)
+//			dolar(data->value);
+//		if(data->type == IN_D_QOUTE)
+// 			expand
+// 	}
+	
+// }
 int	parsing(char *line, char **env)
 {
 	t_token *data;
 	t_cmd *cmd;
-	int	i;
-	
+	// t_env *nv;
+	// int	i = 0;
+	(void)env;
 	data = NULL;
 	cmd = NULL;
 	tokenazation(&data, line);
@@ -230,28 +258,30 @@ int	parsing(char *line, char **env)
 		return (1);
 	// expanding(data);
 	create_execute_struct(data, &cmd);
-	cmd->infile = -2;
-	cmd->outfile = -2;
 	// open_files(cmd);
-	// while(cmd)
-	// {
-	// 	printf("infile  : %d\n", cmd->infile);
-	// 	printf("outfile : %d\n", cmd->outfile);
+	while(data)
+	{
+		// int i = 0;
+		printf("value :%s, type :%u\n", data->value, data->type);
+		data = data->next;
+	}
+	// 	while (cmd->cmd[i])
+	// 	{
+	// 		printf("\"%s\", ", cmd->cmd[i]);
+	// 		i++;
+	// 	}
+	// 	printf("}\n");
 	// 	cmd = cmd->next;
 	// }
-
-	i = 0;
-
-	// char	*tmp = NULL;
-	// char	*tmp1 = NULL; 
-	while (env[i])
-	{
-		char **ar = ft_split(env[i], '=');
-		if (!ar)
-			return -1;
-		printf("%s\n", env[0]);
-		i++;
-	}
+	// while (env[i])
+	// {
+	// 	char **ar = ft_split(env[i], '=');
+	// 	if (!ar)
+	// 		return (1);
+	// 	else
+	// 		ft_env_addback(&nv, ft_env_new(ar));
+	// 	i++;
+	// }
 	return (0);	
 }
 
@@ -259,10 +289,10 @@ int main (int ac, char **av, char **env)
 {
 	(void) ac;
 	(void) av;
- 	char *line = NULL;
+	char *line = NULL;
 	while (1)
 	{
-		line = readline("shell@1337:~ ");
+		line = readline("shell@7331:~ ");
 		if (!line)
 			break ;
 		add_history(line);
@@ -272,4 +302,4 @@ int main (int ac, char **av, char **env)
 	}
 	return (0);
 }
- 
+

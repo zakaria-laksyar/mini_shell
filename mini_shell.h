@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/08 14:41:54 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/04/30 12:22:24 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/01 19:03:55 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,6 +32,8 @@ typedef struct s_env
 
 typedef enum e_type
 {
+	IN_D_QOUTE,
+	IN_S_QOUTE,
 	PIPE,
 	WORD,
 	R_OUT, //  >
@@ -57,9 +59,16 @@ typedef struct s_token
 // 	t_env	*env;
 // }	t_shell;
 
+typedef struct s_file
+{
+	char	*file;
+	int		is_heredoc;
+}	t_infile;
+
 
 typedef struct s_cmd
 {
+	char 	*string;
 	char	**cmd;
 	int		infile;
 	int		outfile;
@@ -93,6 +102,10 @@ char	*ft_strndup(char const *str, size_t len);
 t_token	*ft_lstlast(t_token *lst);
 t_cmd *ft_new(char **value);
 char	**ft_split(char const *s, char c);
-int	ft_lstsize(t_token *lst);
+int		ft_lstsize(t_token *lst);
 void	ft_add_back(t_cmd **lst, t_cmd *new);
+void	ft_env_addback(t_env **lst, t_env *new);
+t_env *ft_env_new(char **value);
+t_env	*ft_env_las(t_env *lst);
+
 #endif

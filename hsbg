@@ -1,0 +1,109 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   hsbg                                               :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2024/12/10 16:42:20 by hainouss          #+#    #+#             */
+/*   Updated: 2025/05/01 15:38:35 by zalaksya         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "get_next_line.h"
+
+static char	*read_line(int fd, char *str)
+{
+	char	*buff;
+	int		nb;
+
+	buff = malloc(BUFFER_SIZE + 1);
+	if (!buff)
+		return (NULL);
+	nb = 1;
+	while (!ft_strchr(str, '\n') && nb > 0)
+	{
+		nb = read(fd, buff, BUFFER_SIZE);
+		if (nb < 0)
+		{
+			free(str);
+			free(buff);
+			return (NULL);
+		}
+		buff[nb] = '\0';
+		str = ft_strjoin(str, buff);
+	}
+	free (buff);
+	return (str);
+}
+
+static char	*first_line(char *str)
+{
+	char	*line;
+	int		i;
+
+	i = 0;
+	if (str[i] == '\0')
+		return (NULL);
+	while (str[i] && str[i] != '\n')
+		i++;
+	if (str[i] == '\n')
+		i++;
+	line = malloc(sizeof(char) * (i + 1));
+	if (!line)
+		return (NULL);
+	i = 0;
+	while (str[i] && str[i] != '\n')
+	{
+		line[i] = str[i];
+		i++;
+	}
+	if (str[i] == '\n')
+		line[i++] = '\n';
+	line[i] = '\0';
+	return (line);
+}
+
+static char	*rest_line(char *str)
+{
+	char	*rest;
+	int		i;
+	int		j;
+
+	if (!str)
+		return (NULL);
+	i = 0;
+	while (str[i] && str[i] != '\n')
+		i++;
+	if (str[i] == '\0')
+	{
+		free(str);
+		return (NULL);
+	}
+	rest = malloc(sizeof(char) * (ft_strlen(str) - i));
+	if (!rest)
+		return (NULL);
+	if (str[i] == '\n')
+		i++;
+	j = 0;
+	while (str[i])
+		rest[j++] = str[i++];
+	rest[j] = '\0';
+	free (str);
+	return (rest);
+}
+
+char	*get_next_line(int fd)
+{
+	static char	*str;
+	char		*line;
+
+	if (fd < 0 || BUFFER_SIZE < 1 || fd > OPEN_MAX)
+		return (NULL);
+	str = read_line(fd, str);
+	if (!str)
+		return (NULL);
+	line = first_line(str);
+	str = rest_line(str);
+	return (line);
+}

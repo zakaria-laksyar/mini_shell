@@ -6,15 +6,14 @@ OBJS = $(SRCS:.c=.o)
 CC = cc
 FLAGS = -Wall -Wextra -Werror -fsanitize=address -g
 
-LIBFT_DIR = libft
 # LIBFT = $(LIBFT_DIR)/libft.a
 
 READLINE_FLAGS = -lreadline
 
 all: $(NAME)
 
-$(NAME): $(OBJS) $(LIBFT)
-	$(CC) $(FLAGS) -o $(NAME) $(OBJS) -L$(LIBFT_DIR) -lft $(READLINE_FLAGS)
+$(NAME): $(OBJS)
+	$(CC) $(FLAGS) -o $(NAME) $(OBJS) $(READLINE_FLAGS)
 
 %.o: %.c mini_shell.h
 	$(CC) $(FLAGS) -c $< -o $@
