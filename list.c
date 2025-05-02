@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/21 09:02:08 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/01 14:11:29 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/02 11:21:50 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -70,7 +70,7 @@ t_cmd	*ft_last(t_cmd *lst)
 {
 	if (!lst)
 		return (NULL);
-	while (lst->next != NULL)
+	while (lst->next)
 	{
 		lst = lst->next;
 	}
@@ -84,23 +84,23 @@ t_cmd *ft_new(char **value)
 	if (!data)
 	    return (NULL);
     data->cmd = value;
-    data->infile = 0;
-    data->outfile = 1;
-	data-> next = NULL;
+    data->infile = -1;
+    data->outfile = -1;
+	data->next = NULL;
 	return (data);
 }
 
 void	ft_add_back(t_cmd **lst, t_cmd *new)
 {
-	t_cmd	*temp;
+	t_cmd	*last;
 
 	if (!lst || !new)
 		return ;
-	temp = ft_last(*lst);
-	if (!temp)
+	last = ft_last(*lst);
+	if (!last)
 		*lst = new;
 	else
-		temp-> next = new;
+		last->next = new;
 }
 t_env	*ft_env_las(t_env *lst)
 {

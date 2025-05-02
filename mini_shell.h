@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/08 14:41:54 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/01 19:03:55 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/02 11:33:01 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -52,12 +52,11 @@ typedef struct s_token
 	struct s_token *prev;  
 } t_token;
 
-// typedef struct s_shell
-// {
-// 	int		exit_status;
-// 	t_cmd	*cmd;
-// 	t_env	*env;
-// }	t_shell;
+typedef struct s_shell
+{
+	int		exit_status;
+	t_env	*env;
+}	t_shell;
 
 typedef struct s_file
 {
@@ -68,21 +67,11 @@ typedef struct s_file
 
 typedef struct s_cmd
 {
-	char 	*string;
 	char	**cmd;
 	int		infile;
 	int		outfile;
-	t_env	env;
 	struct s_cmd	*next;
 }	t_cmd;
-
-// typedef struct s_shell
-// {
-// 	char	**cmd;
-// 	int		infile;
-// 	int		outfile;
-// 	t_shell	*next;
-// }	t_shell;
 
 typedef struct s_tree
 {

@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/08 14:49:50 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/01 18:27:50 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/02 11:46:45 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -177,12 +177,37 @@ void tokenazation(t_token **data, char *str)
 }
 void	create_execute_struct(t_token *data, t_cmd **cmd)
 {
-    t_token *current = data;
-    char **args = NULL;
-    int count = 0;
-    int i;
-    while (current)
-    {
+	t_token *current = data;
+	char **args = NULL;
+	int count = 0;
+	t_cmd	*tmp;
+	tmp = *cmd;
+	int i;
+	while (current)
+	{
+		/*
+		t_cmd	*new;
+		char	**cmd_args;
+		new.infile = -1;
+		new.outfile = -1;
+		new.cmd[][]
+		if (current->value == "<" && current->next && current->next->value)
+		{
+			if (!set_infile(current->next->value)) // check permisions if not success open file return null;
+			{
+				new.cmd = NULL;
+				new.infile = -1;
+				move_to_next_pipe(&current);
+				while (current->type != PIPE)
+					current = current->next;
+			}
+			ft_addback(cmd, new);
+		}
+			
+		
+
+		
+		*/
 		if (current->type == PIPE || !current->next)
 		{
 			if (!current->next && current->type != PIPE)
@@ -198,6 +223,8 @@ void	create_execute_struct(t_token *data, t_cmd **cmd)
 				current = current->next;
 			}
 			args[count] = NULL;
+			t_cmd *smehlia = ft_new(args);
+			printf("mertah :%s %s %s \n", smehlia->cmd[0], smehlia->cmd[1], smehlia->cmd[2]);
 			ft_add_back(cmd, ft_new(args));
 			if (current && current->type == PIPE)
 			{
@@ -209,41 +236,34 @@ void	create_execute_struct(t_token *data, t_cmd **cmd)
 			else
 				break;
 		}
+		else if (current->type == HEREDOK || current->type == R_OUT)
+		{
+			printf("curent :%s\n", current->next->value);
+			// puts("hhhhhh");
+			// current = current->next;
+			// if (current->type == R_OUT)
+			puts("hhh");
+			// int fd = open(current->next->value, O_CREAT | O_TRUNC | O_WRONLY);
+			// close(fd);
+			tmp->outfile = 0;
+			// current = current->next;
+		}
+		else if (current->type == R_IN || current->type == APPEND)
+		{
+			current = current->next;
+			if (current->type == APPEND)
+				tmp->outfile = open(current->value, O_CREAT | O_WRONLY | O_APPEND, 0777);
+			else
+				tmp->infile = open(current->value, O_RDONLY, 0777);
+			// current = current->next;
+		}
+		if (!current)
+			break ;
 		count++;
 		current = current->next;
-    }
-}
-void open_files(t_cmd *cmd)
-{
-	while(cmd)
-	{
-		int i = 0;
-		while(cmd->cmd[i])
-		{
-			if (!ft_strcmp(cmd->cmd[i], "<"))		
-				cmd->infile = open(cmd->cmd[i + 1], O_RDONLY, 0777);
-			else if (!ft_strcmp(cmd->cmd[i], ">>"))
-				cmd->outfile = open(cmd->cmd[i + 1], O_CREAT | O_WRONLY | O_APPEND, 0777);
-			else if (!ft_strcmp(cmd->cmd[i], ">"))
-				cmd->outfile = open(cmd->cmd[i + 1], O_CREAT | O_TRUNC | O_WRONLY, 0777);
-			if (cmd->infile == -1 || cmd->outfile == -1)
-				break;
-			i++;
-		}
-		cmd = cmd->next;
 	}
 }
-// void exanding(t_token *data)
-// {
-// 	while(data)
-// 	{
-// 		if(data->type == WORD)
-//			dolar(data->value);
-//		if(data->type == IN_D_QOUTE)
-// 			expand
-// 	}
-	
-// }
+
 int	parsing(char *line, char **env)
 {
 	t_token *data;
@@ -252,18 +272,20 @@ int	parsing(char *line, char **env)
 	// int	i = 0;
 	(void)env;
 	data = NULL;
-	cmd = NULL;
+	cmd = malloc(sizeof(t_cmd));
+	cmd->outfile = -1;
+	cmd->infile = -1;
 	tokenazation(&data, line);
 	if (check_syntax(data))
 		return (1);
 	// expanding(data);
 	create_execute_struct(data, &cmd);
 	// open_files(cmd);
-	while(data)
+	while(cmd)
 	{
 		// int i = 0;
-		printf("value :%s, type :%u\n", data->value, data->type);
-		data = data->next;
+		printf("value :%d", cmd->outfile);
+		cmd = cmd->next;
 	}
 	// 	while (cmd->cmd[i])
 	// 	{
