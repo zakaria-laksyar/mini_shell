@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/08 14:49:50 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/03 06:24:12 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/03 13:02:52 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -81,23 +81,26 @@ char *find_other_qoute(char *str, int *start, int *index, char c)
 		(*index)++;
 	if (str[*index] == c && !((str[*index + 1] == ' ' || str[*index + 1] == '\t')))
 	{
-		puts("hhh");
 		while (str[*index] && str[*index + 1] != ' ' && str[*index + 1] != '\t')
 		(*index)++;
 	}
 	char *line = extract_line(str, start, index);
-		// if (str[*index] != c)
-		// {
-			// 	printf("syntax error: unclosed quote minishell `%c'\n", c);
-			// 	return (NULL);
-			// }
-	// (*index)++;
-	printf("str[index] :%c\n", str[*index]);
+	(*index)++;
 	return (line);
 }
 int space(char c)
 {
 	return (c == 32 || (c >= 9 && c <= 13));
+}
+void return_qoute(char *str, int *i, char c)
+{
+	(*i)++;
+	while(str[*i])
+	{
+		if (str[*i] == c)
+			break;
+		(*i)++;
+	}
 }
 void tokenazation(t_token **data, char *str)
 {
@@ -112,9 +115,9 @@ void tokenazation(t_token **data, char *str)
 	while (str[i])
 	{
 		while  (str[i] == 32 || (str[i] >= 9 && str[i] <= 13))
-		i++;
+			i++;
 		if (!str[i])
-		break;	
+			break;
 		if (str[i] == '\'' || str[i] == '"')
 		{
 			if (str[i] == '"')
@@ -125,13 +128,11 @@ void tokenazation(t_token **data, char *str)
 				exit(1);
 			if(flag)
 			{
-				ft_lstadd_back(data, ft_lstnew(line , IN_D_QOUTE));
+				ft_lstadd_back(data, ft_lstnew(line , WORD));
 				flag = 0;
 			}
 			else
-			{
-				ft_lstadd_back(data, ft_lstnew(line , IN_S_QOUTE));
-			}
+				ft_lstadd_back(data, ft_lstnew(line , WORD));
 			free(line);
 			continue;
 		}
@@ -169,10 +170,13 @@ void tokenazation(t_token **data, char *str)
 		{
 			int start = i;
 			while (str[i]  && !ft_is_whitespace(str[i]) && !ft_is_special_character(str[i]))
+			{
+				if(str[i] == '\'' || str[i] == '"')  
+					return_qoute(str, &i, str[i]);
 				i++;
+			}
+				
 			int end = i;
-			// if (str[end] == '\'' || str[end] == '"')
-			// 	end = end - 1;
 			char *line = ft_strndup(&str[start] , end - start);
 			if (!line)
 				break ;
@@ -182,117 +186,154 @@ void tokenazation(t_token **data, char *str)
 		}
 	}
 }
-void	create_execute_struct(t_token *data, t_cmd **cmd)
-{
-	t_token *current = data;
-	char **args = NULL;
-	int count = 0;
-	t_cmd	*tmp;
-	tmp = *cmd;
-	int i;
-	while (current)
-	{
-		/*
-		t_cmd	*new;
-		char	**cmd_args;
-		new.infile = -1;
-		new.outfile = -1;
-		new.cmd[][]
-		if (current->value == "<" && current->next && current->next->value)
-		{
-			if (!set_infile(current->next->value)) // check permisions if not success open file return null;
-			{
-				new.cmd = NULL;
-				new.infile = -1;
-				move_to_next_pipe(&current);
-				while (current->type != PIPE)
-					current = current->next;
-			}
-			ft_addback(cmd, new);
-		}
-			
-		
 
-		
-		*/
-		if (current->type == PIPE || !current->next)
-		{
-			if (!current->next && current->type != PIPE)
-				count++;
-			args = malloc(sizeof(char *) * (count + 1));
-			if (!args)
-				return;
-			current = data;
-			i = 0;
-			while (i < count)
-			{
-				args[i++] = ft_strdup(current->value);
-				current = current->next;
-			}
-			args[count] = NULL;
-			t_cmd *smehlia = ft_new(args);
-			printf("mertah :%s %s %s \n", smehlia->cmd[0], smehlia->cmd[1], smehlia->cmd[2]);
-			ft_add_back(cmd, ft_new(args));
-			if (current && current->type == PIPE)
-			{
-				current = current->next;
-				data = current;
-				count = 0;
-				continue;
-			}
-			else
-				break;
-		}
-		else if (current->type == HEREDOK || current->type == R_OUT)
-		{
-			printf("curent :%s\n", current->next->value);
-			// puts("hhhhhh");
-			// current = current->next;
-			// if (current->type == R_OUT)
-			puts("hhh");
-			// int fd = open(current->next->value, O_CREAT | O_TRUNC | O_WRONLY);
-			// close(fd);
-			tmp->outfile = 0;
-			// current = current->next;
-		}
-		else if (current->type == R_IN || current->type == APPEND)
-		{
-			current = current->next;
-			if (current->type == APPEND)
-				tmp->outfile = open(current->value, O_CREAT | O_WRONLY | O_APPEND, 0777);
-			else
-				tmp->infile = open(current->value, O_RDONLY, 0777);
-			// current = current->next;
-		}
-		if (!current)
-			break ;
-		count++;
-		current = current->next;
-	}
+// void	create_execute_struct(t_token **data, t_cmd **cmd)
+// {
+// 	t_token *current = *data;
+// 	char **args = NULL;
+// 	int count = 0;
+// 	int i = 0;
+// 	t_cmd	*tmp;
+// 	tmp = *cmd;
+// 	while (current)
+// 	{
+// 		if(current->next && (current->type == R_OUT || current->type == HEREDOK))
+// 		{
+// 			(*cmd)->outfile = open(current->next->value, O_CREAT | O_TRUNC | O_WRONLY);
+// 			printf("otufile  :%d\n", (*cmd)->outfile);
+// 		}
+// 		else if(current->next &&  (current->type == R_IN || current->type == APPEND))
+// 		{
+// 			puts("ay zbi");
+// 			if (current->type == APPEND)
+// 				 (*cmd)->infile = open(current->next->value, O_CREAT | O_WRONLY | O_APPEND, 0777);
+// 			else
+// 				 (*cmd)->infile= open(current->next->value, O_RDONLY, 0777);
+// 		}
+// 		else if (current->type == PIPE || !current)
+// 		{
+// 			args = malloc(sizeof(char *) * (count + 1));
+// 			while (i < count)
+// 			{
+// 				args[i++] = ft_strdup(current->value);
+// 				current = current->next;
+// 			}
+// 			args[i] = NULL;
+// 			count = 0;
+// 			if (current->type == PIPE)
+// 				ft_add_back(cmd, ft_new(*cmd));
+// 		}
+// 		puts("hh");
+// 		count++;
+// 		current = current->next;
+// 	}
+// }
+
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <fcntl.h>
+#include <unistd.h>
+
+void create_execute_struct(t_token **data, t_cmd **cmd) {
+    t_token *current = *data;
+    // t_cmd *tmp = *cmd;
+    char **args = NULL;
+    int count = 0;
+
+    while (current) {
+        if (current->type == R_OUT || current->type == HEREDOK || current->type == APPEND) {
+            // Check if next token exists (filename)
+            if (!current->next || !current->next->value) {
+                fprintf(stderr, "Error: No file after >, >>, or <\n");
+                return;
+            }
+
+            // Handle output redirection (> or >>)
+            if (current->type == R_OUT || current->type == HEREDOK) {
+                (*cmd)->outfile = open(current->next->value, O_CREAT | O_TRUNC | O_WRONLY, 0644);
+                if ((*cmd)->outfile == -1) {
+                    perror("open(outfile) failed");
+                    return;
+                }
+                printf("outfile: %d\n", (*cmd)->outfile);
+            }
+            // Handle append (>>)
+            else if (current->type == APPEND) {
+                (*cmd)->outfile = open(current->next->value, O_CREAT | O_WRONLY | O_APPEND, 0644);
+                if ((*cmd)->outfile == -1) {
+                    perror("open(append) failed");
+                    return;
+                }
+            }
+            current = current->next;  // Skip filename token
+        }
+        else if (current->type == R_IN) {
+            // Check if next token exists (filename)
+            if (!current->next || !current->next->value) {
+                fprintf(stderr, "Error: No file after <\n");
+                return;
+            }
+
+            (*cmd)->infile = open(current->next->value, O_RDONLY);
+            if ((*cmd)->infile == -1) {
+                perror("open(infile) failed");
+                return;
+            }
+            current = current->next;  // Skip filename token
+        }
+        else if (current->type == PIPE || !current->next) {
+            // Allocate args array (+1 for NULL terminator)
+            args = malloc(sizeof(char *) * (count + 1));
+            if (!args) {
+                perror("malloc failed");
+                return;
+            }
+
+            // Copy arguments into args[]
+            t_token *arg_start = current;
+            for (int i = 0; i < count; i++) {
+                if (!arg_start) break;  // Safety check
+                args[i] = ft_strdup(arg_start->value);
+                if (!args[i]) {
+                    perror("ft_strdup failed");
+                    while (i-- > 0) free(args[i]);
+                    free(args);
+                    return;
+                }
+                arg_start = arg_start->next;
+            }
+            args[count] = NULL;  // NULL-terminate args array
+            (*cmd)->cmd = args;  // Assign to cmd struct
+
+            // Reset for next command (if pipe)
+            count = 0;
+            if (current->type == PIPE) {
+                ft_add_back(cmd, ft_new(*cmd));
+                *cmd = (*cmd)->next;  // Move to next cmd node
+            }
+        }
+        else {
+            count++;  // Count non-redirect tokens as arguments
+        }
+        current = current->next;
+    }
 }
-
 int	parsing(char *line, char **env)
 {
 	t_token *data;
-	// t_cmd *cmd;
-	// t_env *nv;
-	// int	i = 0;
+	t_cmd *cmd;
 	(void)env;
 	data = NULL;
-	// cmd = malloc(sizeof(t_cmd));
-	// cmd->outfile = -1;
-	// cmd->infile = -1;
 	tokenazation(&data, line);
 	if (check_syntax(data))
 		return (1);
-	// expanding(data);
-	// create_execute_struct(data, &cmd);
-	// open_files(cmd);
-	while(data)
+	create_execute_struct(&data, &cmd);
+	while(cmd)
 	{
 		// int i = 0;
-		printf("value :%s\n", data->value);
-		data = data->next;
+		printf("value :[%s]\n", cmd->cmd[1]);
+		cmd = cmd->next;
 	}
 	// 	while (cmd->cmd[i])
 	// 	{
@@ -332,3 +373,12 @@ int main (int ac, char **av, char **env)
 	return (0);
 }
 
+		// /*if (current->type == R_OUT)
+		// 	tmp->outfile = open(current->next->value, O_CREAT | O_TRUNC | O_WRONLY);
+		// else if (current->type == R_IN || current->type == APPEND)
+		// {
+		// 	current = current->next;
+		// 	if (current->type == APPEND)
+		// 		tmp->outfile = open(current->value, O_CREAT | O_WRONLY | O_APPEND, 0777);
+		// 	else
+		// 		tmp->infile = open(current->value, O_RDONLY, 0777);

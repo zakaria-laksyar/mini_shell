@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/21 09:02:08 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/02 11:21:50 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/03 08:57:24 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -76,16 +76,16 @@ t_cmd	*ft_last(t_cmd *lst)
 	}
 	return (lst);
 }
-t_cmd *ft_new(char **value)
+t_cmd *ft_new(t_cmd *cmd)
 {
 	t_cmd		*data;
 
 	data = malloc(sizeof(t_cmd));
 	if (!data)
 	    return (NULL);
-    data->cmd = value;
-    data->infile = -1;
-    data->outfile = -1;
+    data->cmd = cmd->cmd;
+    data->infile = cmd->infile;
+    data->outfile = cmd->outfile;
 	data->next = NULL;
 	return (data);
 }
