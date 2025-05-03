@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/08 14:49:50 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/02 11:46:45 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/03 06:24:12 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -61,7 +61,7 @@ int	ft_strcmp(char *s1, char *s2)
 }
 int ft_is_whitespace(char c)
 {
-	return (c == 32 || c == '\'' || c == '"' || (c >= 9 && c <= 13));
+	return (c == 32 || c == '\t');
 }
 int ft_is_special_character(char c)
 {
@@ -79,13 +79,20 @@ char *find_other_qoute(char *str, int *start, int *index, char c)
 	(*index)++;
 	while (str[*index] && str[*index] != c)
 		(*index)++;
-	if (str[*index] != c)
+	if (str[*index] == c && !((str[*index + 1] == ' ' || str[*index + 1] == '\t')))
 	{
-		printf("syntax error: unclosed quoteminishell `%c'\n", c);
-		return (NULL);
+		puts("hhh");
+		while (str[*index] && str[*index + 1] != ' ' && str[*index + 1] != '\t')
+		(*index)++;
 	}
 	char *line = extract_line(str, start, index);
-	(*index)++;
+		// if (str[*index] != c)
+		// {
+			// 	printf("syntax error: unclosed quote minishell `%c'\n", c);
+			// 	return (NULL);
+			// }
+	// (*index)++;
+	printf("str[index] :%c\n", str[*index]);
 	return (line);
 }
 int space(char c)
@@ -161,7 +168,7 @@ void tokenazation(t_token **data, char *str)
 		else
 		{
 			int start = i;
-			while (str[i]  && !ft_is_whitespace(str[i]) && !ft_is_special_character(str[i]) )
+			while (str[i]  && !ft_is_whitespace(str[i]) && !ft_is_special_character(str[i]))
 				i++;
 			int end = i;
 			// if (str[end] == '\'' || str[end] == '"')
@@ -267,25 +274,25 @@ void	create_execute_struct(t_token *data, t_cmd **cmd)
 int	parsing(char *line, char **env)
 {
 	t_token *data;
-	t_cmd *cmd;
+	// t_cmd *cmd;
 	// t_env *nv;
 	// int	i = 0;
 	(void)env;
 	data = NULL;
-	cmd = malloc(sizeof(t_cmd));
-	cmd->outfile = -1;
-	cmd->infile = -1;
+	// cmd = malloc(sizeof(t_cmd));
+	// cmd->outfile = -1;
+	// cmd->infile = -1;
 	tokenazation(&data, line);
 	if (check_syntax(data))
 		return (1);
 	// expanding(data);
-	create_execute_struct(data, &cmd);
+	// create_execute_struct(data, &cmd);
 	// open_files(cmd);
-	while(cmd)
+	while(data)
 	{
 		// int i = 0;
-		printf("value :%d", cmd->outfile);
-		cmd = cmd->next;
+		printf("value :%s\n", data->value);
+		data = data->next;
 	}
 	// 	while (cmd->cmd[i])
 	// 	{
