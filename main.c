@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/08 14:49:50 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/04 12:54:42 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/04 12:55:59 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -187,56 +187,13 @@ void tokenazation(t_token **data, char *str)
 	}
 }
 
-// void	create_execute_struct(t_token **data, t_cmd **cmd)
-// {
-// 	t_token *current = *data;
-// 	char **args = NULL;
-// 	int count = 0;
-// 	int i = 0;
-// 	t_cmd	*tmp;
-// 	tmp = *cmd;
-// 	while (current)
-// 	{
-// 		if(current->next && (current->type == R_OUT || current->type == HEREDOK))
-// 		{
-// 			(*cmd)->outfile = open(current->next->value, O_CREAT | O_TRUNC | O_WRONLY);
-// 			printf("otufile  :%d\n", (*cmd)->outfile);
-// 		}
-// 		else if(current->next &&  (current->type == R_IN || current->type == APPEND))
-// 		{
-// 			puts("ay zbi");
-// 			if (current->type == APPEND)
-// 				 (*cmd)->infile = open(current->next->value, O_CREAT | O_WRONLY | O_APPEND, 0777);
-// 			else
-// 				 (*cmd)->infile= open(current->next->value, O_RDONLY, 0777);
-// 		}
-// 		else if (current->type == PIPE || !current)
-// 		{
-// 			args = malloc(sizeof(char *) * (count + 1));
-// 			while (i < count)
-// 			{
-// 				args[i++] = ft_strdup(current->value);
-// 				current = current->next;
-// 			}
-// 			args[i] = NULL;
-// 			count = 0;
-// 			if (current->type == PIPE)
-// 				ft_add_back(cmd, ft_new(*cmd));
-// 		}
-// 		puts("hh");
-// 		count++;
-// 		current = current->next;
-// 	}
-// }
-
 void	create_execute_struct(t_token **data, t_cmd **cmd)
 {
 	t_token *current = *data;
 	char **args = NULL;
 	int count = 0;
 	int i = 0;
-	t_cmd	*tmp;
-	tmp = *cmd;
+
 	while (current)
 	{
 		if(current && current->next && (current->type == R_OUT || current->type == HEREDOK))
@@ -273,48 +230,6 @@ void	create_execute_struct(t_token **data, t_cmd **cmd)
 	}
 }
 
-void	create_execute_struct(t_token **data, t_cmd **cmd)
-{
-	t_token *current = *data;
-	char **args = NULL;
-	int count = 0;
-	int i = 0;
-
-	while (current)
-	{
-		if(current && current->next && (current->type == R_OUT || current->type == HEREDOK))
-		{
-			(*cmd)->outfile = open(current->next->value, O_CREAT | O_TRUNC | O_WRONLY);
-			current  =  current->next;
-			current  =  current->next;
-		}
-		if(current && current->next &&  (current->type == R_IN || current->type == APPEND))
-		{
-			if (current->type == APPEND)
-				 (*cmd)->infile = open(current->next->value, O_CREAT | O_WRONLY | O_APPEND, 0777);
-			else
-				 (*cmd)->infile= open(current->next->value, O_RDONLY, 0777);
-			current  =  current->next;
-			current  =  current->next;
-		}
-		if (!current || current->type == PIPE)
-		{
-			// current = *data;
-			args = malloc(sizeof(char *) * (count + 1));
-			while (i < count)
-			{
-				args[i++] = ft_strdup(current->value);
-				current = current->next;
-			}
-			args[i] = NULL;
-			count = 0;
-			if (current->type == PIPE)
-				ft_add_back(cmd, ft_new(*cmd));
-		}
-		count++;
-		current = current->next;
-	}
-}
 
 
 int	parsing(char *line, char **env)
