@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/08 14:49:50 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/04 15:16:17 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/04 15:31:53 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -216,27 +216,30 @@ void	create_execute_struct(t_token **data, t_cmd **cmd)
 		}
 		if (!current || current->type == PIPE)
 		{
+			printf("cont :%d\n", count);
 			comand->cmd = malloc(sizeof(char *) * (count + 1));
 			while (i < count)
 			{
+				printf("sata.value : %s\n", (*data)->value);
 				comand->cmd[i++] = ft_strdup((*data)->value);
 				(*data) = (*data)->next;
 			}
 			comand->cmd[i] = NULL;
 			count = 0;
 			ft_add_back(cmd ,ft_new(comand));
-			// if (current->type == PIPE)
-			// {
-			// 	current = current->next;
-			// 	printf("curent : %s\n", current->value);
-			// 	*data = current;
-			// 	comand->infile = -2;
-			// 	comand->outfile = -2;
-			// 	comand->cmd = NULL;
-			// }
-			// continue;
-			break;
-			puts("ana hna 3--");
+			puts("ay ay ");
+			if (!current)
+				break;
+			if (current->type == PIPE)
+			{
+				current = current->next;
+				printf("curent : %s\n", current->value);
+				*data = current;
+				comand->infile = -2;
+				comand->outfile = -2;
+				comand->cmd = NULL;
+				continue;
+			}
 		}
 		if (!current)
 			break;
