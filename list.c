@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/21 09:02:08 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/03 08:57:24 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/04 14:59:54 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -70,7 +70,7 @@ t_cmd	*ft_last(t_cmd *lst)
 {
 	if (!lst)
 		return (NULL);
-	while (lst->next)
+	while (lst && lst->next)
 	{
 		lst = lst->next;
 	}

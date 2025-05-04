@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/08 14:49:50 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/04 12:55:59 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/04 15:16:17 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -189,8 +189,9 @@ void tokenazation(t_token **data, char *str)
 
 void	create_execute_struct(t_token **data, t_cmd **cmd)
 {
+	t_cmd *comand = malloc(sizeof(t_cmd));
 	t_token *current = *data;
-	char **args = NULL;
+	// char **
 	int count = 0;
 	int i = 0;
 
@@ -198,33 +199,47 @@ void	create_execute_struct(t_token **data, t_cmd **cmd)
 	{
 		if(current && current->next && (current->type == R_OUT || current->type == HEREDOK))
 		{
-			(*cmd)->outfile = open(current->next->value, O_CREAT | O_TRUNC | O_WRONLY);
+			comand->outfile = open(current->next->value, O_CREAT | O_TRUNC | O_WRONLY);
+			puts("ana hna 1");
 			current  =  current->next;
 			current  =  current->next;
 		}
 		if(current && current->next &&  (current->type == R_IN || current->type == APPEND))
 		{
+			puts("ana hna 2");
 			if (current->type == APPEND)
-				 (*cmd)->infile = open(current->next->value, O_CREAT | O_WRONLY | O_APPEND, 0777);
+				 comand->infile = open(current->next->value, O_CREAT | O_WRONLY | O_APPEND, 0777);
 			else
-				 (*cmd)->infile= open(current->next->value, O_RDONLY, 0777);
+				 comand->infile= open(current->next->value, O_RDONLY, 0777);
 			current  =  current->next;
 			current  =  current->next;
 		}
 		if (!current || current->type == PIPE)
 		{
-			current = *data;
-			args = malloc(sizeof(char *) * (count + 1));
+			comand->cmd = malloc(sizeof(char *) * (count + 1));
 			while (i < count)
 			{
-				args[i++] = ft_strdup(current->value);
-				current = current->next;
+				comand->cmd[i++] = ft_strdup((*data)->value);
+				(*data) = (*data)->next;
 			}
-			args[i] = NULL;
+			comand->cmd[i] = NULL;
 			count = 0;
-			if (current->type == PIPE)
-				ft_add_back(cmd, ft_new(*cmd));
+			ft_add_back(cmd ,ft_new(comand));
+			// if (current->type == PIPE)
+			// {
+			// 	current = current->next;
+			// 	printf("curent : %s\n", current->value);
+			// 	*data = current;
+			// 	comand->infile = -2;
+			// 	comand->outfile = -2;
+			// 	comand->cmd = NULL;
+			// }
+			// continue;
+			break;
+			puts("ana hna 3--");
 		}
+		if (!current)
+			break;
 		count++;
 		current = current->next;
 	}
@@ -235,7 +250,7 @@ void	create_execute_struct(t_token **data, t_cmd **cmd)
 int	parsing(char *line, char **env)
 {
 	t_token *data;
-	t_cmd *cmd;
+	t_cmd *cmd = NULL;
 	(void)env;
 	data = NULL;
 	tokenazation(&data, line);
@@ -244,8 +259,9 @@ int	parsing(char *line, char **env)
 	create_execute_struct(&data, &cmd);
 	while(cmd)
 	{
-		// int i = 0;
-		printf("value :[%s]\n", cmd->cmd[1]);
+		int i = 0;
+		while(cmd->cmd[i])
+			printf("value :[%s]\n", cmd->cmd[i++]);
 		cmd = cmd->next;
 	}
 	// 	while (cmd->cmd[i])
