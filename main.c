@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/08 14:49:50 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/03 13:02:52 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/04 12:54:42 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -229,96 +229,94 @@ void tokenazation(t_token **data, char *str)
 // 	}
 // }
 
-
-#include <stdio.h>
-#include <stdlib.h>
-#include <fcntl.h>
-#include <unistd.h>
-
-void create_execute_struct(t_token **data, t_cmd **cmd) {
-    t_token *current = *data;
-    // t_cmd *tmp = *cmd;
-    char **args = NULL;
-    int count = 0;
-
-    while (current) {
-        if (current->type == R_OUT || current->type == HEREDOK || current->type == APPEND) {
-            // Check if next token exists (filename)
-            if (!current->next || !current->next->value) {
-                fprintf(stderr, "Error: No file after >, >>, or <\n");
-                return;
-            }
-
-            // Handle output redirection (> or >>)
-            if (current->type == R_OUT || current->type == HEREDOK) {
-                (*cmd)->outfile = open(current->next->value, O_CREAT | O_TRUNC | O_WRONLY, 0644);
-                if ((*cmd)->outfile == -1) {
-                    perror("open(outfile) failed");
-                    return;
-                }
-                printf("outfile: %d\n", (*cmd)->outfile);
-            }
-            // Handle append (>>)
-            else if (current->type == APPEND) {
-                (*cmd)->outfile = open(current->next->value, O_CREAT | O_WRONLY | O_APPEND, 0644);
-                if ((*cmd)->outfile == -1) {
-                    perror("open(append) failed");
-                    return;
-                }
-            }
-            current = current->next;  // Skip filename token
-        }
-        else if (current->type == R_IN) {
-            // Check if next token exists (filename)
-            if (!current->next || !current->next->value) {
-                fprintf(stderr, "Error: No file after <\n");
-                return;
-            }
-
-            (*cmd)->infile = open(current->next->value, O_RDONLY);
-            if ((*cmd)->infile == -1) {
-                perror("open(infile) failed");
-                return;
-            }
-            current = current->next;  // Skip filename token
-        }
-        else if (current->type == PIPE || !current->next) {
-            // Allocate args array (+1 for NULL terminator)
-            args = malloc(sizeof(char *) * (count + 1));
-            if (!args) {
-                perror("malloc failed");
-                return;
-            }
-
-            // Copy arguments into args[]
-            t_token *arg_start = current;
-            for (int i = 0; i < count; i++) {
-                if (!arg_start) break;  // Safety check
-                args[i] = ft_strdup(arg_start->value);
-                if (!args[i]) {
-                    perror("ft_strdup failed");
-                    while (i-- > 0) free(args[i]);
-                    free(args);
-                    return;
-                }
-                arg_start = arg_start->next;
-            }
-            args[count] = NULL;  // NULL-terminate args array
-            (*cmd)->cmd = args;  // Assign to cmd struct
-
-            // Reset for next command (if pipe)
-            count = 0;
-            if (current->type == PIPE) {
-                ft_add_back(cmd, ft_new(*cmd));
-                *cmd = (*cmd)->next;  // Move to next cmd node
-            }
-        }
-        else {
-            count++;  // Count non-redirect tokens as arguments
-        }
-        current = current->next;
-    }
+void	create_execute_struct(t_token **data, t_cmd **cmd)
+{
+	t_token *current = *data;
+	char **args = NULL;
+	int count = 0;
+	int i = 0;
+	t_cmd	*tmp;
+	tmp = *cmd;
+	while (current)
+	{
+		if(current && current->next && (current->type == R_OUT || current->type == HEREDOK))
+		{
+			(*cmd)->outfile = open(current->next->value, O_CREAT | O_TRUNC | O_WRONLY);
+			current  =  current->next;
+			current  =  current->next;
+		}
+		if(current && current->next &&  (current->type == R_IN || current->type == APPEND))
+		{
+			if (current->type == APPEND)
+				 (*cmd)->infile = open(current->next->value, O_CREAT | O_WRONLY | O_APPEND, 0777);
+			else
+				 (*cmd)->infile= open(current->next->value, O_RDONLY, 0777);
+			current  =  current->next;
+			current  =  current->next;
+		}
+		if (!current || current->type == PIPE)
+		{
+			current = *data;
+			args = malloc(sizeof(char *) * (count + 1));
+			while (i < count)
+			{
+				args[i++] = ft_strdup(current->value);
+				current = current->next;
+			}
+			args[i] = NULL;
+			count = 0;
+			if (current->type == PIPE)
+				ft_add_back(cmd, ft_new(*cmd));
+		}
+		count++;
+		current = current->next;
+	}
 }
+
+void	create_execute_struct(t_token **data, t_cmd **cmd)
+{
+	t_token *current = *data;
+	char **args = NULL;
+	int count = 0;
+	int i = 0;
+
+	while (current)
+	{
+		if(current && current->next && (current->type == R_OUT || current->type == HEREDOK))
+		{
+			(*cmd)->outfile = open(current->next->value, O_CREAT | O_TRUNC | O_WRONLY);
+			current  =  current->next;
+			current  =  current->next;
+		}
+		if(current && current->next &&  (current->type == R_IN || current->type == APPEND))
+		{
+			if (current->type == APPEND)
+				 (*cmd)->infile = open(current->next->value, O_CREAT | O_WRONLY | O_APPEND, 0777);
+			else
+				 (*cmd)->infile= open(current->next->value, O_RDONLY, 0777);
+			current  =  current->next;
+			current  =  current->next;
+		}
+		if (!current || current->type == PIPE)
+		{
+			// current = *data;
+			args = malloc(sizeof(char *) * (count + 1));
+			while (i < count)
+			{
+				args[i++] = ft_strdup(current->value);
+				current = current->next;
+			}
+			args[i] = NULL;
+			count = 0;
+			if (current->type == PIPE)
+				ft_add_back(cmd, ft_new(*cmd));
+		}
+		count++;
+		current = current->next;
+	}
+}
+
+
 int	parsing(char *line, char **env)
 {
 	t_token *data;
