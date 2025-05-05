@@ -1,6 +1,6 @@
 NAME = mini_shell
 
-SRCS = main.c ft_split.c list.c ft_strdup.c
+SRCS = main.c ft_split.c list.c ft_strdup.c ft_strjoin.c get_next_line.c
 OBJS = $(SRCS:.c=.o)
 
 CC = cc

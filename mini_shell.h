@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/08 14:41:54 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/03 09:10:05 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/05 17:53:47 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,7 +21,7 @@
 #include "readline/readline.h"
 #include "readline/history.h"
 
-
+#define BUFFER_SIZE 100
 typedef struct s_env
 {
 	char *key;
@@ -32,7 +32,6 @@ typedef struct s_env
 
 typedef enum e_type
 {
-	DELEMETER,
 	INFILE,
 	OUTFILE,
 	PIPE,
@@ -40,7 +39,7 @@ typedef enum e_type
 	R_OUT, //  >
 	R_IN, //   <
 	APPEND,
-	HEREDOK
+	HEREDOC
 }	t_type;
 
 typedef struct s_token
@@ -53,7 +52,13 @@ typedef struct s_token
 	struct s_token *prev;  
 } t_token;
 
-
+typedef struct s_input
+{
+	char **cmd;
+	int infile;
+	int outfile;
+	struct s_input *next;
+} t_input;
 typedef struct s_cmd
 {
 	char	**cmd;
@@ -64,19 +69,23 @@ typedef struct s_cmd
 
 
 // char	**ft_split(char const *s);
-char	*ft_strdup(const char *s1);
-int		ft_strcmp(char *s1, char *s2);
-t_token	*ft_lstnew(char *value, t_type t_type);
-int		ft_strlen(const char *str);
+char	*ft_substr(char const *s, unsigned int start, size_t len);
 void	ft_lstadd_back(t_token **lst, t_token *new);
 char	*ft_strndup(char const *str, size_t len);
-t_token	*ft_lstlast(t_token *lst);
+t_token	*ft_lstnew(char *value, t_type t_type);
+char	*ft_strjoin(char *s1, const char *s2);
 char	**ft_split(char const *s, char c);
+int		ft_strcmp(char *s1, char *s2);
+int		ft_strlen(const char *str);
+char	*ft_strdup(const char *s1);
+t_token	*ft_lstlast(t_token *lst);
 int		ft_lstsize(t_token *lst);
+char	*get_next_line(int fd);
+char	*ft_itoa(int n);
 
 // cmd
-t_cmd *ft_new(t_cmd *cmd);
 void	ft_add_back(t_cmd **lst, t_cmd *new);
+t_cmd *ft_new(t_input *input);
 
 // env
 void	ft_env_addback(t_env **lst, t_env *new);
