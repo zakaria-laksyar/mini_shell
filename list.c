@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/21 09:02:08 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/05 08:19:21 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/06 12:56:07 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -86,6 +86,7 @@ t_cmd *ft_new(t_input *input)
 	data->cmd = input->cmd;
 	data->infile = input->infile;
 	data->outfile = input->outfile;
+	data->env = input->env;
 	data->next = NULL;
 	return (data);
 }
@@ -119,8 +120,14 @@ t_env *ft_env_new(char **value)
 	data = malloc(sizeof(t_env));
 	if (!data)
 	    return (NULL);
-    data->key = ft_strdup(value[0]);
-    data->value = ft_strdup(value[1]);
+	if (value[0])
+		data->key = ft_strdup(value[0]);
+	else
+		ft_strdup("");
+	if (value[1])
+		data->value = ft_strdup(value[1]);
+	else
+		ft_strdup("");
 	data-> next = NULL;
 	return (data);
 }

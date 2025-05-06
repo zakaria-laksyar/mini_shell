@@ -2,6 +2,8 @@
 	"files.associations": {
 		"__locale": "c",
 		"ios": "c",
-		"iterator": "c"
+		"iterator": "c",
+		"cstdio": "c",
+		"mini_shell.h": "c"
 	}
 }

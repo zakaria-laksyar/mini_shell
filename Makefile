@@ -4,7 +4,7 @@ SRCS = main.c ft_split.c list.c ft_strdup.c ft_strjoin.c get_next_line.c
 OBJS = $(SRCS:.c=.o)
 
 CC = cc
-FLAGS = -Wall -Wextra -Werror -fsanitize=address -g
+FLAGS = -Wall -Wextra -Werror #-fsanitize=address -g
 
 
 all: $(NAME)

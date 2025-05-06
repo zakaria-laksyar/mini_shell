@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/08 14:41:54 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/05 17:53:47 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/06 12:54:24 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,6 +54,7 @@ typedef struct s_token
 
 typedef struct s_input
 {
+	t_env  *env;
 	char **cmd;
 	int infile;
 	int outfile;
@@ -64,6 +65,7 @@ typedef struct s_cmd
 	char	**cmd;
 	int		infile;
 	int		outfile;
+	t_env	*env;
 	struct s_cmd	*next;
 }	t_cmd;
 

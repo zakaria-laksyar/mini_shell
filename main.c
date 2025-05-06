@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/08 14:49:50 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/05 19:06:56 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/06 12:59:51 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -116,6 +116,8 @@ int check_syntax(t_token *data)
 			k++;
 		if (data->next && data->type == R_OUT && data->next->type == R_OUT)
 			k++;
+		if (!data->next && data->type == R_OUT)
+			k++;
 		if (data->next && data->type == R_IN && data->next->type == R_OUT)
 			k++;
 		if (data->next && data->type == R_OUT && data->next->type == R_IN)
@@ -219,7 +221,7 @@ void open_files(t_token **token, t_input *input)
 	else if ((*token)->type == R_IN)
 	{
 		if(input->infile >= 0)
-			close(input->outfile);
+			close(input->infile);
 		input->infile = open((*token)->next->value, O_CREAT | O_TRUNC | O_WRONLY);
 	}
 	else
@@ -298,28 +300,35 @@ void tokenazation(t_token **data, char *str)
 	}
 }
 
-void	create_execute_struct(t_token **data, t_cmd **cmd)
+void	create_execute_struct(t_token **data, t_cmd **cmd, t_env *env)
 {
 	int count;
 	t_token *current;
-	t_input *input;
+	t_input *	input;
 
 	current = *data;
 	count = 0;
 	input = malloc(sizeof(t_input));
-	while (current)
+	input->infile = -2;
+	input->outfile = -2;
+	while (1)
 	{
-		input->infile = -2;
-		input->outfile = -2;
 		if(current && current->next && current->type != WORD && current->type != PIPE)
+		{
 			open_files(&current, input);
+			if (current && current->next)
+				continue;
+		}
 		if (!current || current->type == PIPE)
 		{
+			input->env = env;
 			extaract_command(cmd, data, input, &count);
 			if (!current)
 				break;
 			if (current->type == PIPE)
 			{
+				input->infile = -2;
+				input->outfile = -2;
 				current = current->next;
 				*data = current;
 			}
@@ -329,41 +338,49 @@ void	create_execute_struct(t_token **data, t_cmd **cmd)
 	}
 }
 
-int	parsing(char *line, char **env)
+void	parse_envirement(t_env **env, char **enve)
 {
+	int i;
+	
+	i = 0;
+	while (enve[i])
+	{
+		char **ar = ft_split(enve[i], '=');
+		if (!ar)
+			break;
+		ft_env_addback(env, ft_env_new(ar));
+		i++;
+	}
+}
+
+int	parsing(char *line, char **enve)
+{
+	(void)enve;
 	t_token *data;
-	t_cmd *cmd = NULL;
-	(void)env;
+	t_cmd *cmd;
+	t_env *env;
+	env = NULL;
 	data = NULL;
+	cmd = NULL;
 	tokenazation(&data, line);
 	if (check_syntax(data))
 		return (1);
-	create_execute_struct(&data, &cmd);
+	parse_envirement(&env, enve);
+	create_execute_struct(&data, &cmd, env);
+	int k = 0;
 	while(cmd)
 	{
-		int i = 0;
-		while(cmd->cmd[i])
-			printf("value :[%s]\n", cmd->cmd[i++]);
+		// int i = 0;
+		t_env *m = cmd->env;
+		while(m)
+		{
+			printf("value :[%s]   node :{%d}\n", m->key, k);
+			m = m->next;
+		}
 		// puts("\n\n\n");
+		k++;
 		cmd = cmd->next;
 	}
-	// 	while (cmd->cmd[i])
-	// 	{
-	// 		printf("\"%s\", ", cmd->cmd[i]);
-	// 		i++;
-	// 	}
-	// 	printf("}\n");
-	// 	cmd = cmd->next;
-	// }
-	// while (env[i])
-	// {
-	// 	char **ar = ft_split(env[i], '=');
-	// 	if (!ar)
-	// 		return (1);
-	// 	else
-	// 		ft_env_addback(&nv, ft_env_new(ar));
-	// 	i++;
-	// }
 	return (0);	
 }
 
@@ -384,13 +401,3 @@ int main (int ac, char **av, char **env)
 	}
 	return (0);
 }
-
-		// /*if (current->type == R_OUT)
-		// 	tmp->outfile = open(current->next->value, O_CREAT | O_TRUNC | O_WRONLY);
-		// else if (current->type == R_IN || current->type == APPEND)
-		// {
-		// 	current = current->next;
-		// 	if (current->type == APPEND)
-		// 		tmp->outfile = open(current->value, O_CREAT | O_WRONLY | O_APPEND, 0777);
-		// 	else
-		// 		tmp->infile = open(current->value, O_RDONLY, 0777);
