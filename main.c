@@ -6,89 +6,13 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/08 14:49:50 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/06 12:59:51 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/07 11:48:20 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "mini_shell.h"
 
-void	ft_putstr_fd(char *s, int fd)
-{
-	size_t	i;
 
-	if (!s || fd < 0)
-		return ;
-	i = 0;
-	while (s[i])
-	{
-		write(fd, &s[i], 1);
-		i++;
-	}
-}
-
-int	ft_strncmp(const char *s1, const char *s2, size_t n)
-{
-	while (n--)
-	{
-		if ((unsigned char)*s1 != (unsigned char)*s2 \
-			|| *s1 == '\0' || *s2 == '\0')
-			return ((unsigned char)*s1 - (unsigned char)*s2);
-		s1++;
-		s2++;
-	}
-	return (0);
-}
-int	create_tmp_file(void)
-{
-	int		i;
-	int		fd;
-	char	*path;
-
-	i = 0;
-	while (i < 10000)
-	{
-		path = ft_strjoin("/tmp/heredoc_", ft_itoa(i));
-		if (!path)
-			return (-1);
-		fd = open(path, O_CREAT | O_EXCL | O_WRONLY, 0600);
-		if (fd != -1)
-		{
-			if (unlink(path) == -1)
-				return (close(fd), -1);
-			return (fd);
-		}
-		i++;
-	}
-	return (-1);
-}
-
-int	check_limiter(char *line, char *limiter)
-{
-	int	hdl_len;
-
-	hdl_len = ft_strlen(limiter);
-	if (ft_strncmp(line, limiter, hdl_len) == 0 && line[hdl_len] == '\n')
-		return (1);
-	return (0);
-}
-
-int	ft_heredoc(char *limiter)
-{
-	int	fd;
-	char	*line;
-
-	fd = create_tmp_file();
-	printf("fd :%d\n", fd);
-		while (1)
-	{
-		ft_putstr_fd("> ", 1);
-		line = get_next_line(0);
-		if (!line || check_limiter(line, limiter) == 1)
-			break ;
-		ft_putstr_fd(line, fd);
-	}
-	return (fd);
-}
 int check_syntax(t_token *data)
 {
 	int k = 0;
@@ -130,228 +54,14 @@ int check_syntax(t_token *data)
 }
 int	ft_strcmp(char *s1, char *s2)
 {
-		int	i;
-		i = 0;
-		while (s1[i] && s2[i] && s1[i] == s2[i])
-			i++;
-		return ((unsigned char)s1[i] - (unsigned char)s2[i]);
-}
-int ft_is_whitespace(char c)
-{
-	return (c == 32 || c == '\t');
-}
-int ft_is_special_character(char c)
-{
-	return (c == '|' || c == '<' || c == '>');
-}
-char *extract_line(char *str, int *start, int *end)
-{
-	if (!str)
-		return (NULL);
-	char *line = ft_strndup(&str[*start] , *end - *start + 1);
-	return (line);
-}
-char *find_other_qoute(char *str, int *start, int *index)
-{
-	char c;
-	c = str[*index];
-	(*index)++;
-	while (str[*index] && str[*index] != c)
-		(*index)++;
-	if (str[*index] != c)
-	{
-		perror("syntax error");	
-		exit(1);
-	}
-	if (str[*index] == c && !((str[*index + 1] == ' ' || str[*index + 1] == '\t')))
-	{
-		while (str[*index] && str[*index + 1] != ' ' && str[*index + 1] != '\t')
-		(*index)++;
-	}
-	char *line = extract_line(str, start, index);
-	(*index)++;
-	return (line);
-}
-int space(char c)
-{
-	return (c == 32 || (c >= 9 && c <= 13));
-}
-void return_qoute(char *str, int *i, char c)
-{
-	(*i)++;
-	while(str[*i])
-	{
-		if (str[*i] == c)
-			break;
-		(*i)++;
-	}
-}
-void extaract_command(t_cmd **cmd, t_token **data,t_input *input, int *count)
-{
-	int i;
-
-	i = 0;
-	input->cmd = malloc(sizeof(char *) * (*count + 1));
-	while(i < *count)
-	{
-		input->cmd[i++] = ft_strdup((*data)->value);
-		(*data) = (*data)->next;
-		
-	}
-	input->cmd[i] = NULL;
-	ft_add_back(cmd ,ft_new(input));
-	*count = 0;
-	
-}
-
-void open_files(t_token **token, t_input *input)
-{
-	if ((*token)->type == APPEND)
-	{
-		if(input->outfile >= 0)
-			close(input->outfile);
-		input->outfile = open((*token)->next->value, O_CREAT | O_WRONLY | O_APPEND, 0777);
-	}
-	else if ((*token)->type == R_OUT)
-	{
-		if(input->outfile >= 0)
-			close(input->outfile);
-		input->outfile= open((*token)->next->value, O_WRONLY, 0777);
-	}
-	else if ((*token)->type == R_IN)
-	{
-		if(input->infile >= 0)
-			close(input->infile);
-		input->infile = open((*token)->next->value, O_CREAT | O_TRUNC | O_WRONLY);
-	}
-	else
-	{
-		if(input->infile >= 0)
-			close(input->infile);
-		input->infile = ft_heredoc((*token)->next->value);
-	}
-	(*token) = (*token)->next;
-	(*token) = (*token)->next;
-	
-}
-
-void is_redirection(t_token **data, char c, int *index)
-{
-	(*index)++;
-	if (c == '|')
-		ft_lstadd_back(data, ft_lstnew("|", PIPE));
-	else if (c == '>')
-		ft_lstadd_back(data, ft_lstnew(">", R_OUT));
-	else
-		ft_lstadd_back(data, ft_lstnew("<", R_IN));
-}
-void is_apend_or_heredock(t_token **data, char c, int *index)
-{
-	(*index) += 2;
-	if (c == '>')
-		ft_lstadd_back(data, ft_lstnew(">>", APPEND));
-	else
-		ft_lstadd_back(data, ft_lstnew("<<", HEREDOC));
-	
-}
-void handle_qoutes(t_token **data, char *str, int start, int *index)
-{
-	char *line = find_other_qoute(str, &start, index);
-	if (!line)
-		return ;
-	ft_lstadd_back(data, ft_lstnew(line , WORD));
-	free(line);
-}
-void handle_word(t_token **data, char *str, int start, int *index)
-{
-	while (str[*index]  && !ft_is_whitespace(str[*index]) && !ft_is_special_character(str[*index]))
-	{
-		if(str[*index] == '\'' || str[*index] == '"')  
-			return_qoute(str, index, str[*index]);
-		(*index)++;
-	}
-	char *line = ft_strndup(&str[start] , *index - start);
-	if (!line)
-		return ;
-	ft_lstadd_back(data, ft_lstnew(line, WORD));
-	free(line);
-}
-void tokenazation(t_token **data, char *str)
-{
 	int	i;
-	
+
 	i = 0;
-	if (!str)
-		return ;
-	while (str[i])
-	{
-		while  (str[i] == 32 || (str[i] >= 9 && str[i] <= 13))
-			i++;
-		if (!str[i])
-			break;
-		if (str[i] == '\'' || str[i] == '"')
-			handle_qoutes(data, str, i, &i);
-		else if ((str[i] == '>' && str[i + 1] == '>') || (str[i] == '<' && str[i + 1] == '<'))
-			is_apend_or_heredock(data, str[i], &i);
-		else if (str[i] == '|' || str[i] == '>' || str[i] == '<')
-			is_redirection(data, str[i], &i); 
-		else
-			handle_word(data, str, i, &i);
-	}
-}
-
-void	create_execute_struct(t_token **data, t_cmd **cmd, t_env *env)
-{
-	int count;
-	t_token *current;
-	t_input *	input;
-
-	current = *data;
-	count = 0;
-	input = malloc(sizeof(t_input));
-	input->infile = -2;
-	input->outfile = -2;
-	while (1)
-	{
-		if(current && current->next && current->type != WORD && current->type != PIPE)
-		{
-			open_files(&current, input);
-			if (current && current->next)
-				continue;
-		}
-		if (!current || current->type == PIPE)
-		{
-			input->env = env;
-			extaract_command(cmd, data, input, &count);
-			if (!current)
-				break;
-			if (current->type == PIPE)
-			{
-				input->infile = -2;
-				input->outfile = -2;
-				current = current->next;
-				*data = current;
-			}
-		}
-		count++;
-		current = current->next;
-	}
-}
-
-void	parse_envirement(t_env **env, char **enve)
-{
-	int i;
-	
-	i = 0;
-	while (enve[i])
-	{
-		char **ar = ft_split(enve[i], '=');
-		if (!ar)
-			break;
-		ft_env_addback(env, ft_env_new(ar));
+	while (s1[i] && s2[i] && s1[i] == s2[i])
 		i++;
-	}
+	return ((unsigned char)s1[i] - (unsigned char)s2[i]);
 }
+
 
 int	parsing(char *line, char **enve)
 {
@@ -366,21 +76,17 @@ int	parsing(char *line, char **enve)
 	if (check_syntax(data))
 		return (1);
 	parse_envirement(&env, enve);
+	expanding(data, env);  
 	create_execute_struct(&data, &cmd, env);
-	int k = 0;
-	while(cmd)
-	{
-		// int i = 0;
-		t_env *m = cmd->env;
-		while(m)
-		{
-			printf("value :[%s]   node :{%d}\n", m->key, k);
-			m = m->next;
-		}
-		// puts("\n\n\n");
-		k++;
-		cmd = cmd->next;
-	}
+	// int k = 0;
+	// while(cmd)
+	// {
+	// 	// int i = 0;
+	// 		printf("value :[%s]   node :{%d}\n", m->key, k);
+	// 	// puts("\n\n\n");
+	// 	k++;
+	// 	cmd = cmd->next;
+	// }
 	return (0);	
 }
 

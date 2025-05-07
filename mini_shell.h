@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/08 14:41:54 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/06 12:54:24 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/07 09:56:44 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,6 +32,7 @@ typedef struct s_env
 
 typedef enum e_type
 {
+	IS_IN_QOUTE,
 	INFILE,
 	OUTFILE,
 	PIPE,
@@ -39,7 +40,7 @@ typedef enum e_type
 	R_OUT, //  >
 	R_IN, //   <
 	APPEND,
-	HEREDOC
+	HEREDOC                                                          
 }	t_type;
 
 typedef struct s_token
@@ -71,11 +72,15 @@ typedef struct s_cmd
 
 
 // char	**ft_split(char const *s);
+void	create_execute_struct(t_token **data, t_cmd **cmd, t_env *env);
 char	*ft_substr(char const *s, unsigned int start, size_t len);
 void	ft_lstadd_back(t_token **lst, t_token *new);
+void	parse_envirement(t_env **env, char **enve);
 char	*ft_strndup(char const *str, size_t len);
 t_token	*ft_lstnew(char *value, t_type t_type);
+void	tokenazation(t_token **data, char *str);
 char	*ft_strjoin(char *s1, const char *s2);
+void	expanding(t_token *data, t_env *env);
 char	**ft_split(char const *s, char c);
 int		ft_strcmp(char *s1, char *s2);
 int		ft_strlen(const char *str);
@@ -83,8 +88,8 @@ char	*ft_strdup(const char *s1);
 t_token	*ft_lstlast(t_token *lst);
 int		ft_lstsize(t_token *lst);
 char	*get_next_line(int fd);
+int		ft_heredoc(char *limiter);
 char	*ft_itoa(int n);
-
 // cmd
 void	ft_add_back(t_cmd **lst, t_cmd *new);
 t_cmd *ft_new(t_input *input);
