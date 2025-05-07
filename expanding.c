@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 09:33:08 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/07 18:59:39 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/07 20:37:25 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,21 +35,22 @@ int count_dolar(char *str, int *i, int *start)
 	return (k);
 }
 
-int expand_line(char **line, t_env *env)
+char	*expand_line(char **line, t_env *env)
 {
-	line++;
+	char *str = NULL;
+	printf("line :%s\n", *line);
 	while(env)
 	{
-		
-		if (ft_strcmp(env->key, *line))
+		if (!ft_strcmp(env->key, *line))
 		{
-			free(line);
-			line = ft_strdup(env->value);
-			return (1);
+			printf("env : %s\n", env->value);
+			str = ft_strdup(env->value);
+			printf("line :%s\n", str);
+			return (str);
 		}
 		env = env->next;
 	}
-	return (0);	
+	return (NULL);	
 }
 void	expand_word(char *str, t_env *env)
 {
@@ -69,7 +70,9 @@ void	expand_word(char *str, t_env *env)
 				printf("start : %d\n", start);
 				
 				char *line = ft_strndup(&str[start], i - start);
-				expand_line(&line, env);
+				char *tmp = ft_strdup(line);
+				tmp++;
+				char *s = expand_line(&tmp, env);
 			}
 			continue;
 		}
@@ -100,11 +103,10 @@ int	ft_check(char *str)
 }	
 void	expanding(t_token *data, t_env *env)
 {
-	(void)env;
 	while(data)
 	{
 		if (data->type == WORD && ft_check(data->value))
-			expand_word(data->value);
+			expand_word(data->value, env);
 		else if (data->type == IS_IN_QOUTE && ft_check(data->value))
 			expand_qouting_word(&data->value);
 		data = data->next;
