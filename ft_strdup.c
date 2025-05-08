@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/21 10:20:41 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/05 17:53:39 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/08 10:47:14 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,8 @@
 
 int ft_strlen(const char *str)
 {
+	if (!str)
+		return (0);
     int i;
 
     i = 0;

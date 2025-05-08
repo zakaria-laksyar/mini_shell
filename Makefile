@@ -1,10 +1,10 @@
 NAME = mini_shell
 
-SRCS =  ft_split.c list.c ft_strdup.c ft_strjoin.c get_next_line.c create_execute_struct.c tokenazation.c open_heredoc.c expanding.c main.c
+SRCS =  ft_split.c list.c ft_strdup.c ft_strjoin.c get_next_line.c create_execute_struct.c tokenazation.c open_heredoc.c expanding.c expand_qouting_word.c expand_word.c main.c 
 OBJS = $(SRCS:.c=.o)
 
 CC = cc
-FLAGS = -Wall -Wextra -Werror  -fsanitize=address -g
+FLAGS = -Wall -Wextra -Werror -fsanitize=address -g
 
 
 all: $(NAME)

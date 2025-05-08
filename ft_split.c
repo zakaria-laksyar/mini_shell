@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/02/03 16:28:35 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/05 07:03:09 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/08 11:42:14 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -190,7 +190,8 @@ char	*ft_strndup(char const *str, size_t len)
 {
 	size_t	i;
 	char	*p;
-
+	if (!len)
+		return (NULL);
 	i = 0;
 	p = malloc(len + 1);
 	if (!p)

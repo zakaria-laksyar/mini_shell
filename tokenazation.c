@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/05 09:27:02 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/07 09:26:08 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/08 16:31:29 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -81,7 +81,7 @@ void handle_qoutes(t_token **data, char *str, int start, int *index)
 	char *line = find_other_qoute(str, &start, index);
 	if (!line)
 		return ;
-	ft_lstadd_back(data, ft_lstnew(line , IS_IN_QOUTE));
+	ft_lstadd_back(data, ft_lstnew(line , IN_QOUTE));
 	free(line);
 }
 

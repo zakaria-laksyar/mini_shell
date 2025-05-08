@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/08 14:49:50 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/07 11:48:20 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/08 19:06:52 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -62,13 +62,45 @@ int	ft_strcmp(char *s1, char *s2)
 	return ((unsigned char)s1[i] - (unsigned char)s2[i]);
 }
 
-
+void check_list(t_token *data)
+{
+	while (data)
+	{
+		if(!data->value)
+		{
+			data->prev->next = data->next;
+			data->next->prev = data->prev;
+			free(data->value);
+			data->next = NULL;
+			data->prev = NULL;
+		}
+		data = data->next;
+	}
+		
+}
+void	remove_qoutes(t_token *data)
+{
+	char *line = NULL;
+	while(data)
+	{
+		if (data->type == IN_QOUTE)
+		{
+			data->value++;
+			line = ft_strndup(&(*data->value), ft_strlen(data->value) - 1);
+			free(data->value - 1);
+			data->value = line;
+			free(line);
+		}
+		data = data->next;
+	}
+}
 int	parsing(char *line, char **enve)
 {
 	(void)enve;
 	t_token *data;
 	t_cmd *cmd;
 	t_env *env;
+
 	env = NULL;
 	data = NULL;
 	cmd = NULL;
@@ -77,15 +109,15 @@ int	parsing(char *line, char **enve)
 		return (1);
 	parse_envirement(&env, enve);
 	expanding(data, env);  
-	create_execute_struct(&data, &cmd, env);
-	// int k = 0;
-	// while(cmd)
+	remove_qoutes(data);
+	check_list(data);
+	// create_execute_struct(&data, &cmd, env);
+	// while(data)
 	// {
 	// 	// int i = 0;
-	// 		printf("value :[%s]   node :{%d}\n", m->key, k);
+	// 		printf("value :[%u]   node :{%s}\n", data->type, data->value);
 	// 	// puts("\n\n\n");
-	// 	k++;
-	// 	cmd = cmd->next;
+	// 	data = data->next;
 	// }
 	return (0);	
 }

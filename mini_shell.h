@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/08 14:41:54 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/07 09:56:44 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/08 18:03:38 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,7 +32,7 @@ typedef struct s_env
 
 typedef enum e_type
 {
-	IS_IN_QOUTE,
+	IN_QOUTE,
 	INFILE,
 	OUTFILE,
 	PIPE,
@@ -71,32 +71,34 @@ typedef struct s_cmd
 }	t_cmd;
 
 
-// char	**ft_split(char const *s);
 void	create_execute_struct(t_token **data, t_cmd **cmd, t_env *env);
 char	*ft_substr(char const *s, unsigned int start, size_t len);
+char	*join_command(char *str, char **s, int end, int start);
 void	ft_lstadd_back(t_token **lst, t_token *new);
+char	*expand_qouting_word(char *str, t_env *env);
 void	parse_envirement(t_env **env, char **enve);
+int		count_dolar(char *str, int *i, int *start);
 char	*ft_strndup(char const *str, size_t len);
-t_token	*ft_lstnew(char *value, t_type t_type);
+void	ft_env_addback(t_env **lst, t_env *new);
 void	tokenazation(t_token **data, char *str);
+void	return_qoute(char *str, int *i, char c);
+t_token	*ft_lstnew(char *value, t_type t_type);
 char	*ft_strjoin(char *s1, const char *s2);
+char	*expand_line(char **line, t_env *env);
+void	ft_add_back(t_cmd **lst, t_cmd *new);
 void	expanding(t_token *data, t_env *env);
+char	*expand_word(char *str, t_env *env);
 char	**ft_split(char const *s, char c);
 int		ft_strcmp(char *s1, char *s2);
 int		ft_strlen(const char *str);
 char	*ft_strdup(const char *s1);
 t_token	*ft_lstlast(t_token *lst);
-int		ft_lstsize(t_token *lst);
-char	*get_next_line(int fd);
 int		ft_heredoc(char *limiter);
-char	*ft_itoa(int n);
-// cmd
-void	ft_add_back(t_cmd **lst, t_cmd *new);
-t_cmd *ft_new(t_input *input);
-
-// env
-void	ft_env_addback(t_env **lst, t_env *new);
-t_env *ft_env_new(char **value);
+t_env	*ft_env_new(char **value);
+int		ft_lstsize(t_token *lst);
 t_env	*ft_env_las(t_env *lst);
+t_cmd	*ft_new(t_input *input);
+char	*get_next_line(int fd);
+char	*ft_itoa(int n);
 
 #endif
