@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/08 14:49:50 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/08 19:06:52 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/08 19:18:06 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -129,6 +129,7 @@ int main (int ac, char **av, char **env)
 	char *line = NULL;
 	while (1)
 	{
+
 		line = readline("shell@7331:~ ");
 		if (!line)
 			break ;

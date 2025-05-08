@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/08 14:41:54 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/08 18:03:38 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/08 19:13:47 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,7 @@
 
 
 #include "unistd.h"
+#include "signal.h"
 #include "fcntl.h"
 #include "string.h"
 #include "stdlib.h"
