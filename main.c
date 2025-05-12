@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/08 14:49:50 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/08 19:18:06 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/12 10:11:13 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,6 +38,8 @@ int check_syntax(t_token *data)
 			k++;
 		if (data->next && data->type == R_IN && data->next->type == R_IN)
 			k++;
+		if (data->next && data->type == R_IN && data->next->type == PIPE)
+			k++;
 		if (data->next && data->type == R_OUT && data->next->type == R_OUT)
 			k++;
 		if (!data->next && data->type == R_OUT)
@@ -68,8 +70,10 @@ void check_list(t_token *data)
 	{
 		if(!data->value)
 		{
-			data->prev->next = data->next;
-			data->next->prev = data->prev;
+			if (data->next)
+				data->prev->next = data->next;
+			if (data->prev)
+				data->next->prev = data->prev;
 			free(data->value);
 			data->next = NULL;
 			data->prev = NULL;
@@ -78,22 +82,7 @@ void check_list(t_token *data)
 	}
 		
 }
-void	remove_qoutes(t_token *data)
-{
-	char *line = NULL;
-	while(data)
-	{
-		if (data->type == IN_QOUTE)
-		{
-			data->value++;
-			line = ft_strndup(&(*data->value), ft_strlen(data->value) - 1);
-			free(data->value - 1);
-			data->value = line;
-			free(line);
-		}
-		data = data->next;
-	}
-}
+
 int	parsing(char *line, char **enve)
 {
 	(void)enve;
@@ -104,7 +93,8 @@ int	parsing(char *line, char **enve)
 	env = NULL;
 	data = NULL;
 	cmd = NULL;
-	tokenazation(&data, line);
+	if (!tokenazation(&data, line))
+		return (1);
 	if (check_syntax(data))
 		return (1);
 	parse_envirement(&env, enve);
@@ -112,15 +102,29 @@ int	parsing(char *line, char **enve)
 	remove_qoutes(data);
 	check_list(data);
 	// create_execute_struct(&data, &cmd, env);
-	// while(data)
-	// {
-	// 	// int i = 0;
-	// 		printf("value :[%u]   node :{%s}\n", data->type, data->value);
-	// 	// puts("\n\n\n");
-	// 	data = data->next;
-	// }
+	while(data)
+	{
+		// int i = 0;
+			printf("value :[%u]   node :{%s}\n", data->type, data->value);
+		// puts("\n\n\n");
+		data = data->next;
+	}
 	return (0);	
 }
+
+
+void    handle_ctrl_d()
+{
+	exit(0);
+}
+void    handle_ctrl_c()
+{
+    write(2, "shell@7331\n", 12);
+    rl_replace_line("", 0);
+    rl_on_new_line();
+    rl_redisplay();
+}
+
 
 int main (int ac, char **av, char **env)
 {
@@ -130,6 +134,8 @@ int main (int ac, char **av, char **env)
 	while (1)
 	{
 
+		signal(SIGINT, handle_ctrl_c);  // c
+		signal(SIGKILL, handle_ctrl_d);  // d
 		line = readline("shell@7331:~ ");
 		if (!line)
 			break ;

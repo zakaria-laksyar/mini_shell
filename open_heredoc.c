@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 09:14:00 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/07 09:17:04 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/12 10:22:11 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,14 +51,14 @@ static int	create_tmp_file(void)
 		path = ft_strjoin("/tmp/heredoc_", ft_itoa(i));
 		if (!path)
 			return (-1);
-		fd = open(path, O_CREAT | O_EXCL | O_WRONLY, 0600);
+		fd = open(path, O_CREAT | O_EXCL | O_WRONLY, 0777);
 		if (fd != -1)
 		{
 			if (unlink(path) == -1)
 				return (close(fd), -1);
 			return (fd);
 		}
-		i++;
+ 
 	}
 	return (-1);
 }
@@ -73,20 +73,23 @@ static int	check_limiter(char *line, char *limiter)
 	return (0);
 }
 
-int	ft_heredoc(char *limiter)
+int	ft_heredoc(char *limiter, t_env *env)
 {
+	char *str;
 	int	fd;
 	char	*line;
 
 	fd = create_tmp_file();
-	printf("fd :%d\n", fd);
-		while (1)
+	str = NULL;
+	while (1)
 	{
 		ft_putstr_fd("> ", 1);
 		line = get_next_line(0);
 		if (!line || check_limiter(line, limiter) == 1)
 			break ;
-		ft_putstr_fd(line, fd);
+		if (ft_check(line))
+			line = expand_word(line, env);
+		ft_putstr_fd(str, fd);
 	}
 	return (fd);
 }

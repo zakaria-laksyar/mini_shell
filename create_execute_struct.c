@@ -6,13 +6,13 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 09:10:48 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/07 09:12:51 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/11 16:19:48 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "mini_shell.h"
 
-void open_files(t_token **token, t_input *input)
+void open_files(t_token **token, t_input *input, t_env *env)
 {
 	if ((*token)->type == APPEND)
 	{
@@ -36,7 +36,7 @@ void open_files(t_token **token, t_input *input)
 	{
 		if(input->infile >= 0)
 			close(input->infile);
-		input->infile = ft_heredoc((*token)->next->value);
+		input->infile = ft_heredoc((*token)->next->value, env);
 	}
 	(*token) = (*token)->next;
 	(*token) = (*token)->next;
@@ -89,7 +89,7 @@ void	create_execute_struct(t_token **data, t_cmd **cmd, t_env *env)
 	{
 		if(current && current->next && current->type != WORD && current->type != PIPE)
 		{
-			open_files(&current, input);
+			open_files(&current, input, env);
 			if (current && current->next)
 				continue;
 		}
