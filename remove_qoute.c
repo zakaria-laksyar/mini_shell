@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/10 11:15:40 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/10 18:03:14 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/12 17:28:43 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,8 +54,8 @@ char *handle_qoute(char *str)
 	char	*new_str;
 	int		i;
 
-	i = 0;
 	new_str = NULL;
+	i = 0;
 	while (str[i])
 	{
 		if(str[i] == '"' || str[i] == '\'')
@@ -78,7 +78,7 @@ void	remove_qoutes(t_token *data)
 	line = NULL;
 	while(data)
 	{
-		if (data->type == IN_QOUTE || data->type == HAVE_QOUTE)
+		if (data->type == IN_QOUTE)
 		{
 			line = handle_qoute(data->value);
 			free(data->value);

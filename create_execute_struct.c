@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 09:10:48 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/11 16:19:48 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/12 16:55:14 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -87,7 +87,7 @@ void	create_execute_struct(t_token **data, t_cmd **cmd, t_env *env)
 	input->outfile = -2;
 	while (1)
 	{
-		if(current && current->next && current->type != WORD && current->type != PIPE)
+		if(current && current->next && current->type != WORD && current->type != PIPE && current->type != IN_QOUTE)
 		{
 			open_files(&current, input, env);
 			if (current && current->next)
@@ -101,6 +101,7 @@ void	create_execute_struct(t_token **data, t_cmd **cmd, t_env *env)
 				break;
 			if (current->type == PIPE)
 			{
+				input = malloc(sizeof(t_input));
 				input->infile = -2;
 				input->outfile = -2;
 				current = current->next;

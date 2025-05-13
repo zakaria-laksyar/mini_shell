@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/08 14:41:54 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/12 10:20:31 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/12 16:42:28 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -75,7 +75,7 @@ typedef struct s_cmd
 
 void	create_execute_struct(t_token **data, t_cmd **cmd, t_env *env);
 char	*ft_substr(char const *s, unsigned int start, size_t len);
-char	*join_command(char *str, char **s, int end, int start);
+char	*join_command(char *str, char *s, int end, int start);
 void	ft_lstadd_back(t_token **lst, t_token *new);
 char	*expand_qouting_word(char *str, t_env *env);
 void	parse_envirement(t_env **env, char **enve);

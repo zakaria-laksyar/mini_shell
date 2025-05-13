@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/05 09:27:02 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/12 10:17:34 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/12 17:44:29 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,15 +31,14 @@ char *find_other_qoute(char *str, int *start, int *index)
 	char	*line;
 
 	line = NULL;
-	while(str[*index] && str[*index] != ' ' && str[*index] != '\t')
+	while(str[*index])
 	{
-		if (str[*index] == '"')
+		if (str[*index] == '"' || str[*index] == '\'')
+		{
 			if (!return_qoute(str, index, str[*index]))
 				return (NULL);
-		if(str[*index] == '\'')
-			if (!return_qoute(str, index, str[*index]))
-				return (NULL);
-		if (!str[*index])
+		}
+		if (str[*index + 1] == ' ' || str[*index + 1] == '\t')
 			break;
 		(*index)++;
 	}

@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 09:14:00 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/12 10:22:11 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/13 09:45:49 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -89,6 +89,7 @@ int	ft_heredoc(char *limiter, t_env *env)
 			break ;
 		if (ft_check(line))
 			line = expand_word(line, env);
+		printf("line :%s\n", line);
 		ft_putstr_fd(str, fd);
 	}
 	return (fd);

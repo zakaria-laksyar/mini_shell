@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/08 16:48:21 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/12 09:21:28 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/13 11:35:39 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,7 +47,7 @@ char	*expand_line(char **line, t_env *env)
 	return (NULL);
 }
 
-char	*join_command(char *str, char **s, int end, int start)
+char	*join_command(char *str, char *s, int end, int start)
 {
 	char *save;
 	char *line;
@@ -55,89 +55,69 @@ char	*join_command(char *str, char **s, int end, int start)
 
 	save = NULL;
 	line = NULL;
-	if (!*s)
+	if (!s)
 		ft_strdup("");
 	line = ft_strndup(str, start);
-	save = ft_strjoin(line, *s);
+	save = ft_strjoin(line, s);
 	free(line);
 	line = ft_strndup(&str[end], ft_strlen(&str[end]));
 	tmp = ft_strjoin(save, line);
 	free(save);
 	free(line);
-	free(*s);
-	*s = NULL;
 	return (tmp);
 }  
 
-
-char *ft_expand(char *str, int *start, t_env *env, int *index)
-{
-	char *new_str;
-	char *s;
-
-	new_str = NULL;
-	s = NULL;
-	(*start)--;
-	char *line = ft_strndup(&str[*start], *index - *start);
-	if (ft_strlen(line) == 1)
-	{
-		free(line);
-		return (NULL) ;
-	}
-	line++;
-	s = expand_line(&line, env);
-	free(line - 1);
-	int end = *index;
-	new_str = join_command(str, &s, end, *start);
-	free(str);
-	str = new_str;
-	if (!str)
-		return (NULL);
-	*index = *start;
-	return (str);
-}
 char	*expand_word(char *str, t_env *env)
 {
-	char *s;
-	char *new_str;
-	if (ft_strlen(str) == 1)
-		return (ft_strdup("$"));
-	s = NULL;
-	new_str = NULL;
-	int	i = 0;
+	char	*new_str;
+	int	i;
+	char *line;
+	char	*s;
+	int	end;
 	int	count;
-	int start = 0;
+	int	start;
+
+	i = 0;
+	count = 0;
+	start = 0;
+	line = NULL;
+	end = 0;
+	new_str = NULL;
 	while (str && str[i])
 	{
 		if (str[i] == '$')
 		{
 			count = count_dolar(str, &i, &start);
 			if (count % 2 != 0)
-			// {
-				str = ft_expand(str, &start, env, &i);
-				// start--;
-				// char *line = ft_strndup(&str[start], i - start);
-				// if (ft_strlen(line) == 1)
-				// {
-				// 	free(line);
-				// 	break ;
-				// }
-				// line++;
-				// s = expand_line(&line, env);
-				// free(line - 1);
-				// int end = i;
-				// new_str = join_command(str, &s, end, start);
-				// free(str);
-				// str = new_str;
-				// if (!str)
-				// 	break;
-				// i = start;
-			// }
+			{
+				start--;
+				line = ft_strndup(&str[start], i - start);
+				if (ft_strlen(line) == 1)
+				{
+					free(line);
+					break ;
+				}
+				line++;
+				s = expand_line(&line, env);
+				free(line - 1);
+				end = i;
+				if (s)
+					i = ft_strlen(s);
+				else
+					i = start;
+				new_str = join_command(str, s, end, start);
+				free(s);
+				free(str);
+				str = new_str;
+				if (!str)
+					break;
+				continue;
+			}
 			else
 				i = start;
 		}
 		if (str[i])
-			i++;	
+			i++;
 	}
 	return (str);
 }

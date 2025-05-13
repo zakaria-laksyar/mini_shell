@@ -6,7 +6,7 @@
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/08 14:49:50 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/12 10:11:13 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/05/13 13:24:18 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -64,23 +64,46 @@ int	ft_strcmp(char *s1, char *s2)
 	return ((unsigned char)s1[i] - (unsigned char)s2[i]);
 }
 
-void check_list(t_token *data)
+
+void check_list(t_token **head) 
 {
-	while (data)
+	if (!head || !*head)
+		return ;
+	t_token *current;
+	t_token *next_node;
+
+	current = *head;
+	next_node = NULL;
+	while (current != NULL)
 	{
-		if(!data->value)
+		next_node = current->next;
+		if (current->value == NULL)
 		{
-			if (data->next)
-				data->prev->next = data->next;
-			if (data->prev)
-				data->next->prev = data->prev;
-			free(data->value);
-			data->next = NULL;
-			data->prev = NULL;
+			if (current == *head)
+			{
+				*head = current->next;
+				if (*head != NULL)
+					(*head)->prev = NULL;
+			}
+			if (current->prev != NULL)
+				current->prev->next = current->next;
+			if (current->next != NULL)
+				current->next->prev = current->prev;
+			free(current);
 		}
+		current = next_node;
+	}
+}
+
+int	check_ambiguous(t_token *data)
+{
+	while(data)
+	{
+		if (!data->next && (data->type == R_IN || data->type == R_OUT || data->type == APPEND))
+			return (write(2, "Error : ambiguous redirect\n", 28), 0);
 		data = data->next;
 	}
-		
+	return (1);
 }
 
 int	parsing(char *line, char **enve)
@@ -98,9 +121,11 @@ int	parsing(char *line, char **enve)
 	if (check_syntax(data))
 		return (1);
 	parse_envirement(&env, enve);
-	expanding(data, env);  
+	expanding(data, env);
 	remove_qoutes(data);
-	check_list(data);
+	check_list(&data);
+	if (!check_ambiguous(data))
+		return (1);
 	// create_execute_struct(&data, &cmd, env);
 	while(data)
 	{
@@ -109,36 +134,54 @@ int	parsing(char *line, char **enve)
 		// puts("\n\n\n");
 		data = data->next;
 	}
+	// int k = 0; 
+	// while(cmd)
+	// {
+	// 	int i = 0;
+	// 	while(cmd->cmd[i])
+	// 	{
+	// 		printf("value :[%s]   node :{%d}\n", cmd->cmd[i], k);
+	// 		i++;
+	// 	}
+	// 	printf("infile :[%d]   node :{%d}\n", cmd->infile, k);
+	// 	printf("infile :[%d]   node :{%d}\n", cmd->outfile, k);
+	// 	k++;
+	// 	cmd = cmd->next;
+	// }
+	
 	return (0);	
 }
 
 
-void    handle_ctrl_d()
-{
-	exit(0);
-}
-void    handle_ctrl_c()
-{
-    write(2, "shell@7331\n", 12);
-    rl_replace_line("", 0);
-    rl_on_new_line();
-    rl_redisplay();
-}
+// void    handle_ctrl_d()
+// {
+// 	exit(0);
+// }
+// void    handle_ctrl_c()
+// {
+//     write(2, "shell@7331\n", 12);
+//     rl_replace_line("", 0);
+//     rl_on_new_line();
+//     rl_redisplay();
+// }
 
 
 int main (int ac, char **av, char **env)
 {
+	// signal(SIGKILL, handle_ctrl_d);  // d
+	// signal(SIGINT, handle_ctrl_c);  // c
 	(void) ac;
 	(void) av;
+	// int keycode = 0;
 	char *line = NULL;
 	while (1)
 	{
 
-		signal(SIGINT, handle_ctrl_c);  // c
-		signal(SIGKILL, handle_ctrl_d);  // d
 		line = readline("shell@7331:~ ");
 		if (!line)
 			break ;
+		// if (keycode == 16)
+		// 	write(1, "\n", 1);
 		add_history(line);
 		if (parsing(line, env))
 			perror("syntax error");
