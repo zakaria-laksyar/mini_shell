@@ -1,30 +1,36 @@
-NAME = mini_shell
+NAME = minishell
+COMPILER = cc
+CFLAGS = -Wall -Wextra -Werror -fsanitize=address -g
+RM = rm -f
 
-SRCS =  ft_split.c list.c ft_strdup.c ft_strjoin.c get_next_line.c create_execute_struct.c tokenazation.c open_heredoc.c expanding.c expand_qouting_word.c expand_word.c remove_qoute.c main.c 
+SRCS = main.c \
+	parsing/list.c parsing/open_files.c helpers/ft_itoa.c \
+	parsing/cmd_list.c parsing/parsing_utils.c parsing/create_execute_struct.c \
+	parsing/tokenazation_utils.c parsing/tokenazation.c parsing/open_heredoc.c parsing/expanding.c \
+	parsing/expand_qouting_word.c parsing/expand_word.c parsing/signals.c parsing/parsing.c \
+	parsing/remove_qoute.c parsing/set_environment.c parsing/free_list.c parsing/utils.c \
+	execution/execute.c execution/builtins.c execution/helpers1.c execution/helpers2.c \
+	execution/helpers3.c execution/run_command.c execution/builtins/export.c \
+	execution/builtins/cd.c execution/builtins/pwd.c execution/builtins/echo.c \
+	execution/builtins/exit.c parsing/expanding_utils.c \
+	helpers/cleanup.c helpers/put_utils.c helpers/env.c helpers/errors.c \
+	helpers/str_utils1.c helpers/str_utils2.c helpers/str_utils3.c helpers/str_utils4.c helpers/str_utils5.c \
+
+
 OBJS = $(SRCS:.c=.o)
 
-CC = cc
-FLAGS = -Wall -Wextra -Werror -fsanitize=address -g
+all: ${NAME}
 
+${NAME}: ${OBJS} minishell.h 
+	${COMPILER} ${CFLAGS} ${OBJS} -o ${NAME} -lreadline
 
-all: $(NAME)
-
-$(NAME): $(OBJS)
-	$(CC) $(FLAGS) -o $(NAME) $(OBJS) -lreadline
-
-%.o: %.c mini_shell.h
-	$(CC) $(FLAGS) -c $< -o $@
-
+%.o: %.c minishell.h
+	$(COMPILER) $(CFLAGS) -c $< -o $@
 
 clean:
-	rm -rf $(OBJS)
+	${RM} ${OBJS}
 
 fclean: clean
-	rm -rf $(NAME)
+	${RM} ${NAME}
 
 re: fclean all
-
-git:
-	git add .
-	git commit -m "mini_shell"
-	git push

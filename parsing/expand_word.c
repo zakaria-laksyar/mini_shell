@@ -3,43 +3,62 @@
 /*                                                        :::      ::::::::   */
 /*   expand_word.c                                      :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
+/*   By: aessaadi <aessaadi@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/08 16:48:21 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/13 11:35:39 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/06/26 14:56:47 by aessaadi         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "mini_shell.h"
+#include "../minishell.h"
 
-int valid_variable_name(char c)
+int	valid_variable_name(char c)
 {
-	return ((c >= '0' && c <= '9') ||
-			(c >= 'A' && c <= 'Z') ||
-			(c >= 'a' && c <= 'z') ||
-			c == '_');
+	return ((c >= '0' && c <= '9')
+		|| (c >= 'A' && c <= 'Z')
+		|| (c >= 'a' && c <= 'z')
+		|| c == '_');
 }
-int count_dolar(char *str, int *i, int *start)
+
+int	count_dolar(char *str, int *i, int *start, int *flag)
 {
-	int k = 0;
-	while(str[*i] && str[*i] == '$')
+	int	k;
+
+	k = 0;
+	while (str[*i] && str[*i] == '$')
 	{
 		(*i)++;
 		k++;
 	}
 	*start = *i;
-	while(str[*i] && valid_variable_name(str[*i]))
+	if (str[*i] == '"' || str[*i] == '\'')
+		*flag = 1;
+	while (str[*i] && valid_variable_name(str[*i]))
 		(*i)++;
 	return (k);
 }
+
 char	*expand_line(char **line, t_env *env)
 {
-	char *str = NULL;
-	while(env)
+	int		flag;
+	char	*str;
+
+	if (!env)
+		return (NULL);
+	flag = env->flag;
+	env->flag = 0;
+	str = NULL;
+	while (env)
 	{
 		if (!ft_strcmp(env->key, *line))
 		{
-			str = ft_strdup(env->value);
+			if (env->value)
+			{
+				str = ft_strdup(env->value);
+				check_pecial_chracter(str, flag);
+			}
+			else
+				str = NULL;
 			return (str);
 		}
 		env = env->next;
@@ -49,75 +68,44 @@ char	*expand_line(char **line, t_env *env)
 
 char	*join_command(char *str, char *s, int end, int start)
 {
-	char *save;
-	char *line;
-	char *tmp;
+	int		flag;
+	char	*save;
+	char	*line;
+	char	*tmp;
 
+	flag = 0;
 	save = NULL;
 	line = NULL;
 	if (!s)
-		ft_strdup("");
+	{
+		s = ft_strdup("");
+		flag = 1;
+	}
 	line = ft_strndup(str, start);
 	save = ft_strjoin(line, s);
+	if (flag)
+		free(s);
 	free(line);
 	line = ft_strndup(&str[end], ft_strlen(&str[end]));
 	tmp = ft_strjoin(save, line);
 	free(save);
+	free(str);
 	free(line);
 	return (tmp);
-}  
+}
 
 char	*expand_word(char *str, t_env *env)
 {
-	char	*new_str;
 	int	i;
-	char *line;
-	char	*s;
-	int	end;
-	int	count;
-	int	start;
 
 	i = 0;
-	count = 0;
-	start = 0;
-	line = NULL;
-	end = 0;
-	new_str = NULL;
-	while (str && str[i])
+	while (str[i])
 	{
 		if (str[i] == '$')
-		{
-			count = count_dolar(str, &i, &start);
-			if (count % 2 != 0)
-			{
-				start--;
-				line = ft_strndup(&str[start], i - start);
-				if (ft_strlen(line) == 1)
-				{
-					free(line);
-					break ;
-				}
-				line++;
-				s = expand_line(&line, env);
-				free(line - 1);
-				end = i;
-				if (s)
-					i = ft_strlen(s);
-				else
-					i = start;
-				new_str = join_command(str, s, end, start);
-				free(s);
-				free(str);
-				str = new_str;
-				if (!str)
-					break;
-				continue;
-			}
-			else
-				i = start;
-		}
-		if (str[i])
-			i++;
+			str = handle_unquoted_var(str, &i, env);
+		if (!str[i])
+			break ;
+		i++;
 	}
 	return (str);
 }

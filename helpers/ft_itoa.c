@@ -1,43 +1,29 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   ft_strjoin.c                                       :+:      :+:    :+:   */
+/*   ft_itoa.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: zalaksya <zalaksya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/05 16:38:37 by zalaksya          #+#    #+#             */
-/*   Updated: 2025/05/08 12:02:45 by zalaksya         ###   ########.fr       */
+/*   Updated: 2025/06/03 17:00:12 by zalaksya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "mini_shell.h"
+#include "../minishell.h"
 
-char	*ft_strjoin(char *s1, const char *s2)
+int	count_str(const char *str, char c)
 {
-	char	*p;
-	int		i;
-	int		j;
+	int	count;
 
-	i = 0;
-	j = 0;
-	if (!s1 && !s2)
-		return (NULL);
-	if (!s1)
-		return (ft_strdup(s2));
-	if (!s2)
-		return (ft_strdup(s1));
-	p = malloc(ft_strlen(s1) + ft_strlen(s2) + 1);
-	if (!p)
-		return (free(s1), s1 = NULL, NULL);
-	while (s1[i])
+	count = 0;
+	while (*str)
 	{
-		p[i] = s1[i];
-		i++;
+		if (*str != c)
+			count++;
+		str++;
 	}
-	while (s2[j])
-		p[i++] = s2[j++];
-	p[i] = '\0';
-	return (p);
+	return (count);
 }
 
 static int	ft_num_len(long n)
