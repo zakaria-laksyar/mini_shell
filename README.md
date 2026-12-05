@@ -64,3 +64,4 @@ echo "World" >> output.txt
 cat < output.txt
 cat << EOF
 Hello from Minishell
+
